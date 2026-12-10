@@ -30,7 +30,7 @@ def qpoly(s):
  assert co[2]==1;return co
 nf=0;pc=collections.Counter();tracecnt=collections.Counter();degcnt=collections.Counter()
 for k,r in rec.items():
- assert set(r)<={'field','surfaces','fibers','parabolic_frobenius'}
+ assert set(r)<={'field','surfaces','fibers','parabolic_frobenius','threefold_over_Q'}
  f=r['field'];deg=f['degree'];degcnt[deg]+=1;ps=f.get('parameters',[]);assert len(ps)<=3 and (not ps or deg>=10);pc[len(ps)]+=1
  allowed={'alpha','t'}|{x['name'] for x in ps};assert len(allowed)==2+len(ps) and allowed<={'alpha','t','beta','gamma','delta'}
  ck(f['H_gp'],{'alpha'})
@@ -47,12 +47,13 @@ for k,r in rec.items():
   pf=r['parabolic_frobenius'];tr=pf['traces'] if deg==1 else pf['prime_ideal_traces'];status=pf['trace_status'];assert len(tr)==len(status)
   if deg==1:assert [v[0] for v in tr]==PR
   else:
+   assert pf['rational_prime_bound']==99 and 'norm_bound' not in pf
    c,b,_=qpoly(f['H_gp']);exp=[]
    for pp in PR:
     roots=[a for a in range(pp) if (a*a+b*a+c)%pp==0]
     if len(roots)==2:exp.extend((pp,pp,a,'split') for a in roots)
     elif len(roots)==1:exp.append((pp,pp,roots[0],'ramified'))
-    elif pp*pp<99:exp.append((pp,pp*pp,None,'inert'))
+    else:exp.append((pp,pp*pp,None,'inert'))
    assert [tuple(v[:4]) for v in tr]==exp
   for v,s in zip(tr,status):
    assert s in ('direct','transport','unavailable');assert (v[-1] is None)==(s=='unavailable');assert deg==1 or s!='transport'
@@ -102,12 +103,49 @@ assert dict(counts)==json.loads((p/'normalization-summary.json').read_text())['g
 for k,v in compact.items():assert v['parameters'][:len(rec[k]['field'].get('parameters',[]))]==rec[k]['field'].get('parameters',[])
 print('PASS geometry metadata and flags',dict(counts))
 
-# V48: compact records must introduce new parameters; search labels agree with original rational records.
+# V49: compact parameter rules and degree-one / degree-two modular metadata.
 assert all(len(v['parameters'])>len(rec[k]['field'].get('parameters',[])) for k,v in compact.items())
 for row in rows:
- label=rec[row[8]].get('parabolic_frobenius',{}).get('lmfdb_label') if row[6]==1 else None
+ pf=rec[row[8]].get('parabolic_frobenius',{}); label=pf.get('lmfdb_label') if row[6] in (1,2) else None
  expected=label if label and re.fullmatch(r'\d+\.4\.[a-z]+\.[a-z]+',label) else None
  assert row[15]==expected and row[14][0] in (0,1,2)
-assert len({r[15] for r in rows if r[15]})==259
-assert sum(bool(r[15]) for r in rows)==2147
-print('PASS V48 compact parameter, modular label and three-state resolution checks')
+ if label and row[6]==2:
+  m=pf['modular_match']; assert m['coefficient_field_degree'] in (1,2) and m['status']=='experimental_match'
+  assert m['matched_prime_ideals']>=12 and m['additional_matched_prime_ideals']>=1
+  assert (isinstance(pf['twist_D'],int)) != bool(pf.get('twist_delta_gp'))
+  if pf.get('twist_delta_gp'):ck(pf['twist_delta_gp'],{'alpha'})
+assert len({r[15] for r in rows if r[15]})==299
+assert sum(bool(r[15]) for r in rows)==2647
+assert sum(r[6]==1 and bool(r[15]) for r in rows)==2147
+assert sum(r[6]==2 and bool(r[15]) for r in rows)==500
+# Audit evidence and stored matches must agree.
+audit=json.loads(gzip.decompress((p/'audit/v49-degree2.json.gz').read_bytes()))
+extra=json.loads(gzip.decompress((p/'audit/v49-extra-traces.json.gz').read_bytes()))
+for k,v in audit['matches'].items():
+ pf=rec[k]['parabolic_frobenius'];assert pf['lmfdb_label']==v['label'] and pf['twist_D']==v['D'] and pf.get('twist_delta_gp')==v['delta']
+ assert all(abs(x)==abs(y) for pp,qq,aa,tt,x,y in v['used'])
+ assert all(x[-1]==x[-2] for x in extra if x[0]==k)
+for k in audit['rejected']:assert not rec[k]['parabolic_frobenius'].get('lmfdb_label')
+print('PASS V49 compact rules, 299 modular labels, 2147 degree-one and 500 degree-two models')
+
+# V51: optional, verified rational threefold forms; no changes to source equations.
+D51=json.loads(gzip.decompress((p/'audit/v51-descent-certificates.json.gz').read_bytes()))
+assert len(D51)==76 and len({v['record_id'] for v in D51})==76
+assert {v['record_id'] for v in D51}=={k for k,v in rec.items() if 'threefold_over_Q' in v}
+for c in D51:
+ r=rec[c['record_id']];assert r['field']['degree']==c['degree']>1
+ q=r['threefold_over_Q'];assert set(q)=={'forward','reversed'}
+ for v in q.values():
+  assert set(v)=={'equation_tex','map_tex'}
+  for s in v.values():assert s.startswith(r'\begin{aligned}') and s.endswith(r'\end{aligned}') and s.count('{')==s.count('}')
+assert sum(c['over_original_field'] for c in D51)==32
+print('PASS V51 76 verified threefold Q-models and maps')
+
+# V52: independent geometric recomputation of Hodge and Euler data.
+T=json.loads(gzip.decompress((p/"audit"/"v52-topological-data.json.gz").read_bytes()))
+assert set(T)=={r[0] for r in rows if r[14][0]!=0}
+for r in rows:
+ if r[14][0]!=0:
+  a,b=r[14][1:3];g=T[r[0]]
+  assert (g["h11"],g["h21"],g["euler"])==(a,b,2*(a-b))
+print("PASS",len(T),"CY topological data entries; Euler from resolved-fiber sum")

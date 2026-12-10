@@ -9,7 +9,7 @@ async function copyGP(gp,btn){try{await navigator.clipboard.writeText(gp)}catch(
 function gpMath(p,label,v,suffix='',inline=false){const block=add(p,'div',undefined,'gp-formula'),row=add(block,'div',undefined,'gp-formula-row'),tools=add(row,'div',undefined,'gp-tools'),body=add(row,'div',undefined,'gp-math'),toggle=add(tools,'button','▸ GP'),btn=add(tools,'button','Copy GP'),panel=add(block,'div',undefined,'gp-panel');toggle.type=btn.type='button';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Show or hide GP expression');btn.setAttribute('aria-label','Copy GP expression');panel.hidden=true;let pre;toggle.onclick=()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));toggle.textContent=panel.hidden?'▸ GP':'▾ GP';if(!panel.hidden&&!pre)pre=add(panel,'pre',v.gp)};btn.onclick=()=>copyGP(v.gp,btn);if(v.tex!==null){const tex=label+v.tex+suffix;if(inline)body.append(inlineMath(tex));else math(body,tex)}else{add(body,'div','\\('+label+'\\)','poly-label');const b=add(body,'div',undefined,'poly-text');const shown=v.displayGp??v.gp;const greek={alpha:'α',beta:'β',gamma:'γ',delta:'δ'};if(shown.length>20000){b.textContent=shown.replace(/\b(alpha|beta|gamma|delta)\b/g,x=>greek[x]).replace(/\*/g,'·')}else{const re=/\b(alpha|beta|gamma|delta)\b|\^(\d+)|\*/g;let last=0,m;while((m=re.exec(shown))){if(m.index>last)b.append(shown.slice(last,m.index));if(m[2])add(b,'sup',m[2]);else b.append(m[1]?greek[m[1]]:'·');last=re.lastIndex}if(last<shown.length)b.append(shown.slice(last))}if(suffix)b.append(suffix)}return block}
 function traceCell(row,v,status){const c=add(row,'td',v===null?'—':String(v));if(status)c.setAttribute('title',status==='direct'?'Direct finite-field calculation':status==='transport'?'Exact unramified quadratic-character transport from previous trace':'Not certified');return c}
 function horizontal(p,traces,status=[]){const w=add(p,'div',undefined,'table-scroll'),t=add(w,'table',undefined,'trace-horizontal'),a=add(add(t,'thead'),'tr'),b=add(add(t,'tbody'),'tr');add(a,'th','Prime p').setAttribute('scope','row');add(b,'th','Parabolic Frobenius trace').setAttribute('scope','row');traces.forEach(([prime,v],i)=>{add(a,'th',String(prime)).setAttribute('scope','col');traceCell(b,v,status[i])});if(status.includes('transport'))add(p,'p','Traces not directly certified at some primes are retained only by exact unramified quadratic-character transport. Hover a value for its provenance. A dash means unavailable.');else add(p,'p','A dash means the trace is unavailable, not zero.');}
-function primeIdeals(p,traces,status=[]){const w=add(p,'div',undefined,'table-scroll'),t=add(w,'table',undefined,'trace-horizontal'),a=add(add(t,'thead'),'tr'),body=add(t,'tbody'),b=add(body,'tr'),c=add(body,'tr'),d=add(body,'tr');add(a,'th','Prime ideal 𝔭').setAttribute('scope','row');add(b,'th','Norm N𝔭').setAttribute('scope','row');add(c,'th','Prime decomposition').setAttribute('scope','row');add(d,'th','Parabolic Frobenius trace').setAttribute('scope','row');traces.forEach(([prime,norm,root,kind,v],i)=>{const label=root===null?'('+prime+')':'('+prime+', α'+(root===0?'':' − '+root)+')';add(a,'th',label).setAttribute('scope','col');add(b,'td',String(norm));add(c,'td',kind==='index'?'not certified':kind);traceCell(d,v,status[i])});add(p,'p','The trace is an integer at each prime ideal of the common number field. In split or ramified columns α reduces to the indicated residue; for an inert prime (p), α satisfies H modulo p in the quadratic residue field. Norms are less than 99. A dash means unavailable, not zero.');}
+function primeIdeals(p,traces,status=[]){const w=add(p,'div',undefined,'table-scroll'),t=add(w,'table',undefined,'trace-horizontal'),a=add(add(t,'thead'),'tr'),body=add(t,'tbody'),b=add(body,'tr'),c=add(body,'tr'),d=add(body,'tr');add(a,'th','Prime ideal 𝔭').setAttribute('scope','row');add(b,'th','Norm N𝔭').setAttribute('scope','row');add(c,'th','Prime decomposition').setAttribute('scope','row');add(d,'th','Parabolic Frobenius trace').setAttribute('scope','row');traces.forEach(([prime,norm,root,kind,v],i)=>{const label=root===null?'('+prime+')':'('+prime+', α'+(root===0?'':' − '+root)+')';add(a,'th',label).setAttribute('scope','col');add(b,'td',String(norm));add(c,'td',kind==='index'?'not certified':kind);traceCell(d,v,status[i])});add(p,'p','The trace is an integer at each prime ideal of the common number field. In split or ramified columns α reduces to the indicated residue; for an inert prime (p), α satisfies H modulo p in the quadratic residue field. The underlying rational prime p is less than 99. A dash means unavailable, not zero.');}
 function typeLabel(t){return String(t).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[Number(d)]).replace('*','∗')}
 function sub(p,title){return add(p,'section',undefined,'model-section').appendChild(el('h3',title)).parentElement}
 function tbl(p,heads,rows){const w=add(p,'div',undefined,'table-scroll'),t=add(w,'table'),tr=add(add(t,'thead'),'tr');heads.forEach(x=>add(tr,'th',x));const b=add(t,'tbody');rows.forEach(r=>{const tr=add(b,'tr');r.forEach(x=>{const td=add(tr,'td');if(x instanceof Node)td.append(x);else td.textContent=x??'—'})});return t}
@@ -17,8 +17,7 @@ function typeTex(t){const m=/^I(\d+)(\*)?$/.exec(t);return m?'I_{'+m[1]+'}'+(m[2
 function inlineMath(s){return el('span','\\('+s+'\\)')}
 function profileText(s){return /^\d{3}$/.test(String(s))?'('+String(s).split('').join(',')+')':String(s)}
 function conjugateCell(x,name){const a=el('span',(x.galois_conjugates_identifier||[Number(name.split(',').at(-1))]).join(','));if(x.galois_comparison_incomplete)a.setAttribute('title','Confirmed catalogue conjugates; some cross-record comparisons remain unverified.');return a}
-function hodgeDiamond(a,b){const root=el('div',undefined,'hodge-diamond');const H=[[1,0,0,1],[0,a,b,0],[0,b,a,0],[1,0,0,1]];const table=add(root,'table',undefined,'hodge-matrix');table.setAttribute('aria-label','Complete Hodge diamond, h superscript p q');const head=add(add(table,'thead'),'tr');add(head,'th','p / q');for(let q=0;q<=3;q++)add(head,'th',String(q));const body=add(table,'tbody');for(let p=0;p<=3;p++){const tr=add(body,'tr');add(tr,'th',String(p));for(let q=0;q<=3;q++){const c=add(tr,'td',String(H[p][q]));c.setAttribute('title',`h^(${p},${q})`);}}return root;}
-function resolutionInfo(item){const z=item[14];if(!z)return [];const [status,a,b,flags]=z;const labels=['No','Yes but not projective','Projective'];const rows=[['Crepant resolution over C',labels[status]]];if(a!==null&&b!==null){rows.push(['CY threefold (trivial K; h¹(O)=h²(O)=0)','Yes'],['Projective CY threefold',status===2?'Yes':'No'],['Hodge diamond',hodgeDiamond(a,b)]);}return rows;}
+function resolutionInfo(item){const z=item[14];if(!z)return [];const [status,a,b,flags]=z;const labels=['No','Yes but not projective','Projective'];const rows=[['Crepant resolution over C',labels[status]]];if(a!==null&&b!==null){rows.push(['CY threefold (trivial K; h¹(O)=h²(O)=0)','Yes'],['Projective CY threefold',status===2?'Yes':'No'],['Topological data',inlineMath('h^{1,1}='+a+',\\quad h^{2,1}='+b+',\\quad \\chi='+2*(a-b))]);}return rows;}
 async function show(item,target){
  const [id,old,name,category,incidence,profile,degree,pairs,rid]=item;
  const [x,r]=await Promise.all([D.get('model-map',id),D.pair(id)]);
@@ -80,8 +79,25 @@ async function show(item,target){
   }
   horizontal(pf,r.parabolic_frobenius.traces,r.parabolic_frobenius.trace_status||[]);
  }else if(Number(degree)===2&&r.parabolic_frobenius?.prime_ideal_traces){
-  const pf=sub(target,'4. Parabolic Frobenius traces (N𝔭 < 99)');
+  const pf=sub(target,'4. Parabolic Frobenius traces (p < 99)');
+  const f=r.parabolic_frobenius,m=f.modular_match;
+  if(f.lmfdb_label&&m){
+   const delta=f.twist_delta_gp;
+   const twist=delta?delta.replace(/\balpha\b/g,'α').replace(/\*/g,'·'):String(f.twist_D);
+   tbl(pf,['LMFDB label (base change candidate)',delta?'Quadratic twist δ':'Quadratic twist D'],[[f.lmfdb_label,twist]]);
+   const note='Classical newform with coefficient field degree '+m.coefficient_field_degree+'; experimental match at '+m.matched_prime_ideals+' original and '+m.additional_matched_prime_ideals+' additional prime ideals.'+(m.source_bad_prime_ideals_unchecked?' '+m.source_bad_prime_ideals_unchecked+' prime ideal at the source level was not checked.':'');
+   add(pf,'p',note);
+  }
   primeIdeals(pf,r.parabolic_frobenius.prime_ideal_traces,r.parabolic_frobenius.trace_status||[]);
+ }
+
+ if(Number(degree)>1&&r.threefold_over_Q){
+  const q=r.threefold_over_Q[order[0]===2?'reversed':'forward'];
+  const n=Number(degree)===2&&r.parabolic_frobenius?.prime_ideal_traces?5:4;
+  const ds=sub(target,n+'. This threefold could be defined over \\(\\mathbb Q\\)');
+  for(const [label,tex] of [['Threefold equation',q.equation_tex],['Birational map',q.map_tex]]){
+   const block=add(ds,'details');block.open=true;add(block,'summary',label);math(block,tex);
+  }
  }
 
  await typesetV39(target);

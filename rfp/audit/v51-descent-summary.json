@@ -1,0 +1,19 @@
+{
+  "records_with_explicit_Q_model": 76,
+  "models_with_explicit_Q_model": 76,
+  "degree_counts": {
+    "2": 76
+  },
+  "maps_over_original_field": 32,
+  "maps_using_algebraic_extensions": 44,
+  "records_with_classical_label": 70,
+  "changed_record_shards": 6,
+  "search_scope": {
+    "quadratic_records": 1653,
+    "higher_degree_records": 2666,
+    "higher_degree_symmetric_profile_candidates": 186,
+    "higher_degree_last_batch_timeout": 19,
+    "quadratic_residual_affine_torus_search": "no further matches"
+  },
+  "scope": "Birational Q-forms of the complex threefold, not a claim that every original K-arithmetic form or chosen crepant resolution descends. Higher-degree search was restricted to split-base charts and a final batch of 19 high-degree records timed out. No claim of exhaustiveness beyond the tested maps."
+}

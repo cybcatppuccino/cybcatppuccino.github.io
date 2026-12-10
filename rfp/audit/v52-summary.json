@@ -1,0 +1,30 @@
+{
+  "records": 6602,
+  "models": 18179,
+  "nonrational_records": 4319,
+  "previous_Q_models_retained": 76,
+  "new_Q_models": 0,
+  "asymmetric_ordered_profiles": 3999,
+  "remaining_symmetric_candidates": 244,
+  "unordered_support_obstructions": 220,
+  "complete_finite_field_equivalence_obstructions": 24,
+  "kodaira_exact_checks": 6590,
+  "kodaira_modular_only": [
+    "B0293-01-LAZY",
+    "B0842-05-LAZY",
+    "B0977-06-L1-RECIPE",
+    "B0979-06-L1-RECIPE",
+    "B0981-06-L1-FAST",
+    "B0981-07-L1-RECIPE",
+    "B0989-13-L1-RECIPE",
+    "B1007-09-L1-FAST",
+    "B1009-17-L1-FAST",
+    "B1009-18-L1-FAST",
+    "B1009-19-L1-FAST",
+    "B1009-20-L1-RECIPE"
+  ],
+  "topology_checked": 18178,
+  "hodge_changes": 0,
+  "no_crepant_resolution": 1,
+  "scope": "Original unordered elliptic-surface fibration only; no assertion about arbitrary birational Q-models. Generic Hom ranks retained from incidence classification; local topology calculation uses these ranks and standard resolution contributions."
+}
