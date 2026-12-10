@@ -18,7 +18,7 @@ function inlineMath(s){return el('span','\\('+s+'\\)')}
 function profileText(s){return /^\d{3}$/.test(String(s))?'('+String(s).split('').join(',')+')':String(s)}
 function conjugateCell(x,name){const a=el('span',(x.galois_conjugates_identifier||[Number(name.split(',').at(-1))]).join(','));if(x.galois_comparison_incomplete)a.setAttribute('title','Confirmed catalogue conjugates; some cross-record comparisons remain unverified.');return a}
 function hodgeDiamond(a,b){const root=el('div',undefined,'hodge-diamond');const H=[[1,0,0,1],[0,a,b,0],[0,b,a,0],[1,0,0,1]];const table=add(root,'table',undefined,'hodge-matrix');table.setAttribute('aria-label','Complete Hodge diamond, h superscript p q');const head=add(add(table,'thead'),'tr');add(head,'th','p / q');for(let q=0;q<=3;q++)add(head,'th',String(q));const body=add(table,'tbody');for(let p=0;p<=3;p++){const tr=add(body,'tr');add(tr,'th',String(p));for(let q=0;q<=3;q++){const c=add(tr,'td',String(H[p][q]));c.setAttribute('title',`h^(${p},${q})`);}}return root;}
-function resolutionInfo(item){const z=item[14];if(!z)return [];const [status,a,b,flags]=z;const labels=['No','Yes but not projective','Projective','Yes (projectivity unresolved)','Unresolved'];const rows=[['Crepant resolution over C',labels[status]]];if(a!==null&&b!==null){rows.push(['CY threefold (trivial K; h¹(O)=h²(O)=0)','Yes'],['Projective CY threefold',status===2?'Yes':status===1?'No':'Not certified'],['Hodge diamond',hodgeDiamond(a,b)]);}return rows;}
+function resolutionInfo(item){const z=item[14];if(!z)return [];const [status,a,b,flags]=z;const labels=['No','Yes but not projective','Projective'];const rows=[['Crepant resolution over C',labels[status]]];if(a!==null&&b!==null){rows.push(['CY threefold (trivial K; h¹(O)=h²(O)=0)','Yes'],['Projective CY threefold',status===2?'Yes':'No'],['Hodge diamond',hodgeDiamond(a,b)]);}return rows;}
 async function show(item,target){
  const [id,old,name,category,incidence,profile,degree,pairs,rid]=item;
  const [x,r]=await Promise.all([D.get('model-map',id),D.pair(id)]);
@@ -37,7 +37,7 @@ async function show(item,target){
   ['Common field degree',String(degree)],
   ...resolutionInfo(item)
  ]);
- if(item[14]){const n=add(info,'p',item[14][0]===0?'No crepant resolution. Ordinary smooth projective resolutions exist, but are not crepant.':item[14][0]===3?'A smooth analytic crepant resolution exists; projectivity is not yet certified (global divisors require additional verification).':'Crepant resolution status is over C. CY is used here in the trivial-canonical, h¹(O)=h²(O)=0 sense, including non-Kähler Moishezon resolutions. Hodge numbers refer to the indicated crepant resolution.','resolution-note');}
+ if(item[14]){const n=add(info,'p',item[14][0]===0?'No crepant resolution. Ordinary smooth projective resolutions exist, but are not crepant.':'Crepant resolution status is over C. CY is used here in the trivial-canonical, h¹(O)=h²(O)=0 sense, including non-Kähler Moishezon resolutions. Hodge numbers refer to the indicated crepant resolution.','resolution-note');}
 
  const field=sub(target,'1. Common number field');
  math(field,'K=\\mathbb{Q}(\\alpha)'+(Number(degree)===1?'=\\mathbb{Q}':'')+',\\quad H(\\alpha)=0,\\quad [\\mathbb{Q}(\\alpha):\\mathbb{Q}]='+degree);
@@ -53,12 +53,15 @@ async function show(item,target){
  setupBtn.onclick=()=>copyGP('iferr(kill(t),err,0); iferr(kill(alpha),err,0); iferr(kill(beta),err,0); iferr(kill(Gamma),err,0); iferr(kill(delta),err,0); iferr(kill(H),err,0); t; alpha; H = '+r.field.H_gp+'; alpha = Mod(alpha,H);\n'+activeParameters.map(par=>gpName(par.name)+' = '+gpExpr(par.gp)+';').join('\n'),setupBtn);
  const surfaces=sub(target,'2. The two elliptic surfaces');
  math(surfaces,'E_i:y_i^2=x_i^3+A_i x_i+B_i');
- const oldValues=X.calculate(r,order),controls=[],bodies=[];
- let compact=null,loading=null;
+ const oldValues=X.calculate(r,order),bodies=[];
+ let compact=null,loading=null,control=null;
  const getCompact=()=>{if(!loading)loading=D.get('compact-map',rid).then(v=>{if(!v)throw Error('Missing compact equations');compact=v;return v}).catch(e=>{loading=null;throw e});return loading};
  function draw(i,use){const body=bodies[i];if(window.MathJax?.typesetClear)window.MathJax.typesetClear([body]);body.replaceChildren();const values=use?X.calculate(compact,order):oldValues;for(const key of ['A','B'])gpMath(body,key+'_{'+(i+1)+'}(t)=',values[i][key]);}
- function updateField(){const wanted=controls.some(c=>c&&c.checked)&&compact?compact.parameters:oldParameters;const key=JSON.stringify(wanted);if(key!==JSON.stringify(activeParameters)){showParameters(wanted);parameterBox.dataset.mathDone='';typesetV39(parameterBox)}}
- for(let i=0;i<2;i++){const box=add(surfaces,'div',undefined,'surface'),h=add(box,'h4',undefined,'surface-heading');let control=null;if(x.compact_available){const label=add(h,'label',undefined,'compact-toggle');control=add(label,'input');control.type='checkbox';control.checked=false;control.setAttribute('aria-label','Show compact equations for Surface '+(i+1));add(label,'span','Compact');}add(h,'span','Surface '+(i+1));controls.push(control);const body=add(box,'div');bodies.push(body);draw(i,false);if(control)control.onchange=async()=>{control.disabled=true;try{if(control.checked)await getCompact();updateField();draw(i,control.checked);body.dataset.mathDone='';await typesetV39(body)}catch(e){control.checked=false;updateField();draw(i,false);body.dataset.mathDone='';add(body,'p','Unable to load compact equations: '+e.message,'error');await typesetV39(body)}finally{control.disabled=false}};}
+ function updateField(use){const wanted=use&&compact?compact.parameters:oldParameters;if(JSON.stringify(wanted)!==JSON.stringify(activeParameters)){showParameters(wanted);parameterBox.dataset.mathDone='';return typesetV39(parameterBox)}}
+ if(x.compact_available){const label=add(surfaces,'label',undefined,'compact-toggle');control=add(label,'input');control.type='checkbox';control.checked=false;control.setAttribute('aria-label','Show compact equations for both surfaces');add(label,'span','Compact');}
+ for(let i=0;i<2;i++){const box=add(surfaces,'div',undefined,'surface'),h=add(box,'h4',undefined,'surface-heading');add(h,'span','Surface '+(i+1));const body=add(box,'div');bodies.push(body);draw(i,false);}
+ async function redraw(use){await updateField(use);for(let i=0;i<2;i++){draw(i,use);bodies[i].dataset.mathDone='';}for(const body of bodies)await typesetV39(body);}
+ if(control)control.onchange=async()=>{control.disabled=true;try{if(control.checked)await getCompact();await redraw(control.checked)}catch(e){control.checked=false;await redraw(false);add(bodies[0],'p','Unable to load compact equations: '+e.message,'error')}finally{control.disabled=false}};
 
  const fs=sub(target,'3. Singular-fiber positions and Kodaira types');
  const fiberRows=(r.fibers?.groups||[]).map(g=>{

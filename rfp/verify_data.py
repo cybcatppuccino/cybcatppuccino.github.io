@@ -88,7 +88,7 @@ print('PASS',len(A),'degree certificates',dict(tracecnt),'trace entries',len(lis
 G={}
 for f in sorted((p/'audit').glob('v47-geometry-*.json.gz')):G.update(json.loads(gzip.decompress(f.read_bytes())))
 assert set(G)==set(models)
-labels=['No','Yes but not projective','Projective','Yes (projectivity unresolved)','Unresolved']
+labels=['No','Yes but not projective','Projective']
 counts=collections.Counter()
 for r in rows:
  g=G[r[0]];status,a,b,flags=r[14];assert labels[status]==g['status'] and (a,b)==(g['h11'],g['h21']);counts[g['status']]+=1
@@ -96,8 +96,18 @@ for r in rows:
  assert bool(flags&1)==all(re.fullmatch(r'I[0-9]+',t) for t in types)
  assert bool(flags&2)==all(not t.endswith('*') for t in types)
  assert bool(flags&4)==all(t=='I0' or not re.fullmatch(r'I[1-9][0-9]*\*?',t) for t in types)
- if status in (1,2,3):assert isinstance(a,int) and isinstance(b,int) and a>0 and b>=0
+ if status in (1,2):assert isinstance(a,int) and isinstance(b,int) and a>0 and b>=0
  else:assert a is None and b is None
 assert dict(counts)==json.loads((p/'normalization-summary.json').read_text())['geometry']['counts']
 for k,v in compact.items():assert v['parameters'][:len(rec[k]['field'].get('parameters',[]))]==rec[k]['field'].get('parameters',[])
 print('PASS geometry metadata and flags',dict(counts))
+
+# V48: compact records must introduce new parameters; search labels agree with original rational records.
+assert all(len(v['parameters'])>len(rec[k]['field'].get('parameters',[])) for k,v in compact.items())
+for row in rows:
+ label=rec[row[8]].get('parabolic_frobenius',{}).get('lmfdb_label') if row[6]==1 else None
+ expected=label if label and re.fullmatch(r'\d+\.4\.[a-z]+\.[a-z]+',label) else None
+ assert row[15]==expected and row[14][0] in (0,1,2)
+assert len({r[15] for r in rows if r[15]})==259
+assert sum(bool(r[15]) for r in rows)==2147
+print('PASS V48 compact parameter, modular label and three-state resolution checks')

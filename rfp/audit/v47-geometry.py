@@ -1,4 +1,4 @@
-"""Crepant resolution classification, not arbitrary blowups. See Burek-Cynk arXiv:2609.12522, Table 1/Prop 5.2, and catalogue incidence theorem."""
+"""Historical V47 classifier; its pending cases are superseded by V48 (see v48-projectivity.md). Crepant resolution classification, not arbitrary blowups. See Burek-Cynk arXiv:2609.12522, Table 1/Prop 5.2, and catalogue incidence theorem."""
 import json,re,collections,subprocess,pathlib
 P=pathlib.Path(__file__).parent;R=json.load(open(P/'R.json'));rows=json.load(open(P/'rows.json'));GP='/mnt/data/pari-gp-minimal-linux-x86_64/gp'
 def mul(t):return bool(re.fullmatch(r'I[0-9]+',t))
