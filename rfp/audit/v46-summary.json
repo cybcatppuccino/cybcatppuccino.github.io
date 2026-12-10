@@ -1,0 +1,401 @@
+{
+  "release": "V46",
+  "models": 18179,
+  "records": 6602,
+  "variant_records": 4766,
+  "variant_models": 14336,
+  "variant_parameters": {
+    "0": 2598,
+    "1": 927,
+    "2": 520,
+    "3": 721
+  },
+  "by_degree_old_new_equations_with_definitions_and_accepted": {
+    "1": [
+      294360,
+      263598,
+      263598,
+      1448
+    ],
+    "2": [
+      516019,
+      467550,
+      487804,
+      1087
+    ],
+    "3": [
+      441967,
+      367384,
+      392915,
+      622
+    ],
+    "4": [
+      453604,
+      367995,
+      397923,
+      631
+    ],
+    "5": [
+      265721,
+      235223,
+      247414,
+      127
+    ],
+    "6": [
+      383888,
+      297034,
+      328844,
+      299
+    ],
+    "7": [
+      139311,
+      108228,
+      120953,
+      68
+    ],
+    "8": [
+      226092,
+      169719,
+      192645,
+      106
+    ],
+    "9": [
+      232808,
+      169487,
+      193898,
+      60
+    ],
+    "10": [
+      364125,
+      285264,
+      311752,
+      77
+    ],
+    "11": [
+      130629,
+      106816,
+      114585,
+      21
+    ],
+    "12": [
+      329761,
+      262534,
+      287777,
+      50
+    ],
+    "13": [
+      111595,
+      96731,
+      102677,
+      12
+    ],
+    "14": [
+      199125,
+      173483,
+      184980,
+      14
+    ],
+    "15": [
+      98839,
+      94088,
+      95922,
+      9
+    ],
+    "16": [
+      323603,
+      319754,
+      321089,
+      23
+    ],
+    "17": [
+      91545,
+      72991,
+      80874,
+      6
+    ],
+    "18": [
+      327194,
+      285819,
+      304102,
+      24
+    ],
+    "19": [
+      281632,
+      246726,
+      258510,
+      8
+    ],
+    "20": [
+      206411,
+      195326,
+      202338,
+      8
+    ],
+    "21": [
+      207202,
+      182133,
+      195572,
+      8
+    ],
+    "22": [
+      337365,
+      317998,
+      325270,
+      10
+    ],
+    "23": [
+      102874,
+      102443,
+      102443,
+      4
+    ],
+    "24": [
+      305971,
+      295456,
+      300140,
+      7
+    ],
+    "25": [
+      272794,
+      267882,
+      269084,
+      3
+    ],
+    "26": [
+      562715,
+      558303,
+      558303,
+      6
+    ],
+    "27": [
+      94953,
+      94380,
+      94380,
+      3
+    ],
+    "28": [
+      153985,
+      153225,
+      153225,
+      3
+    ],
+    "30": [
+      944235,
+      921754,
+      921754,
+      6
+    ],
+    "32": [
+      160971,
+      159737,
+      159737,
+      4
+    ],
+    "33": [
+      102411,
+      101669,
+      101669,
+      1
+    ],
+    "34": [
+      1301,
+      1295,
+      1295,
+      1
+    ],
+    "37": [
+      267740,
+      267237,
+      267237,
+      1
+    ],
+    "38": [
+      1862,
+      1247,
+      1247,
+      1
+    ],
+    "40": [
+      85253,
+      83444,
+      83444,
+      1
+    ],
+    "42": [
+      474183,
+      474183,
+      474183,
+      0
+    ],
+    "43": [
+      295825,
+      294256,
+      294256,
+      1
+    ],
+    "46": [
+      154322,
+      153707,
+      153707,
+      1
+    ],
+    "50": [
+      151104,
+      150118,
+      150118,
+      1
+    ],
+    "54": [
+      404648,
+      404648,
+      404648,
+      0
+    ],
+    "61": [
+      693,
+      673,
+      673,
+      1
+    ],
+    "68": [
+      6102,
+      3321,
+      3321,
+      2
+    ],
+    "80": [
+      677,
+      675,
+      675,
+      1
+    ]
+  },
+  "equation_chars_old": 10507415,
+  "equation_chars_compact": 9575534,
+  "equation_chars_with_added_definitions": 9906981,
+  "cross_record_comparisons": 2825,
+  "cross_record_exact_fingerprints": 2810,
+  "rank_exclusions": {
+    "B0666-02-P01": {
+      "rank": 40,
+      "prime": 1009,
+      "symmetric_support": true,
+      "other_max_degree": 14
+    },
+    "B1121-08-P01": {
+      "rank": 19,
+      "prime": 1009,
+      "symmetric_support": false,
+      "other_max_degree": 3
+    },
+    "B0763-08-P01": {
+      "rank": 30,
+      "prime": 1009,
+      "symmetric_support": true,
+      "other_max_degree": 4
+    },
+    "B1120-08-P01": {
+      "rank": 25,
+      "prime": 1009,
+      "symmetric_support": false,
+      "other_max_degree": 4
+    },
+    "B0842-05-LAZY": {
+      "rank": 80,
+      "prime": 1009,
+      "symmetric_support": true,
+      "other_max_degree": 6
+    },
+    "B0987-07-L1-FAST": {
+      "rank": 26,
+      "prime": 1009,
+      "symmetric_support": true,
+      "other_max_degree": 8
+    },
+    "B1007-09-L1-FAST": {
+      "rank": 42,
+      "prime": 1009,
+      "symmetric_support": true,
+      "other_max_degree": 10
+    }
+  },
+  "unresolved_cross_record_comparisons": [],
+  "orbit_groups": 5483,
+  "multi_record_orbit_groups": 765,
+  "models_in_nontrivial_catalogue_orbits": 15820,
+  "models_with_incomplete_comparison": 0,
+  "data_files": 96,
+  "max_data_bytes": 811637,
+  "index_bytes": 384938,
+  "original_records_unchanged": true,
+  "source_sha256": "128c35997f01d4e04786f71bc4e44a5885bf3e6c66d95b371de73010f18e54a4",
+  "search_status": {
+    "('content', 'accepted')": 4699,
+    "('content', 'unchanged')": 1700,
+    "('results', 'unchanged')": 2114,
+    "('results', 'accepted')": 2155,
+    "('results', 'timeout')": 28,
+    "('content', 'error')": 1,
+    "('content', 'timeout')": 7
+  },
+  "additional_ordered_rank_exclusions": {
+    "B0981-07-L1-RECIPE": {
+      "status": "modular_ordered_invariant_rank",
+      "rank": 54,
+      "prime": 1009,
+      "other_max_degree": 6
+    },
+    "B0719-S": {
+      "status": "modular_ordered_invariant_rank",
+      "rank": 33,
+      "prime": 1009,
+      "other_max_degree": 9
+    },
+    "B0976-01-L1-FAST": {
+      "status": "modular_ordered_invariant_rank",
+      "rank": 18,
+      "prime": 1009,
+      "other_max_degree": 9
+    },
+    "B0714-S": {
+      "status": "modular_ordered_invariant_rank",
+      "rank": 43,
+      "prime": 1009,
+      "other_max_degree": 14
+    },
+    "B0707-01-LAZY": {
+      "status": "modular_ordered_invariant_rank",
+      "rank": 61,
+      "prime": 1009,
+      "other_max_degree": 18
+    },
+    "B0981-06-L1-FAST": {
+      "status": "modular_ordered_invariant_rank",
+      "rank": 27,
+      "prime": 1009,
+      "other_max_degree": 3
+    },
+    "B0979-06-L1-RECIPE": {
+      "status": "modular_ordered_invariant_rank",
+      "rank": 46,
+      "prime": 1009,
+      "other_max_degree": 10
+    },
+    "B0977-06-L1-RECIPE": {
+      "status": "modular_ordered_invariant_rank",
+      "rank": 37,
+      "prime": 1009,
+      "other_max_degree": 8
+    }
+  },
+  "cross_record_exclusions_total": 15,
+  "orbit_exclusion_note": "An ordered common-base invariant of degree greater than every other candidate field degree excludes conjugacy even after swapping surfaces: either ordering of another record is defined over that same field. Modular rank of powers is a lower bound on the characteristic-zero invariant degree.",
+  "final_gp_equality_check": {
+    "pass": 4766,
+    "unverified": [],
+    "source_records_unchanged": true,
+    "method": "Independent GP equality on the final explicit formula strings; formal equality first when parameter definitions agree, otherwise evaluate in declared Q(alpha)."
+  },
+  "file_count": 176,
+  "source_records_unchanged": true
+}

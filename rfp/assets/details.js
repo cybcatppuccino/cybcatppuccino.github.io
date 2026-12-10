@@ -1,0 +1,87 @@
+/* Explicit model view: all equations and positions are displayed with the declared field parameters. */
+(function(){'use strict';
+const D=window.V39Data, X=window.V39Exact;
+const el=(tag,txt,cls)=>{const a=document.createElement(tag);if(txt!==undefined)a.textContent=txt;if(cls)a.className=cls;return a};
+function add(p,tag,txt,cls){const a=el(tag,txt,cls);p.append(a);return a}
+const B=s=>'\\['+s+'\\]';
+function math(p,s){return add(p,'div',B(s),'formula')}
+async function copyGP(gp,btn){try{await navigator.clipboard.writeText(gp)}catch(e){const x=el('textarea');x.value=gp;document.body.append(x);x.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}x.remove();if(!ok){btn.textContent='Expand to select';return}}btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy GP',1200)}
+function gpMath(p,label,v,suffix='',inline=false){const block=add(p,'div',undefined,'gp-formula'),row=add(block,'div',undefined,'gp-formula-row'),tools=add(row,'div',undefined,'gp-tools'),body=add(row,'div',undefined,'gp-math'),toggle=add(tools,'button','▸ GP'),btn=add(tools,'button','Copy GP'),panel=add(block,'div',undefined,'gp-panel');toggle.type=btn.type='button';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Show or hide GP expression');btn.setAttribute('aria-label','Copy GP expression');panel.hidden=true;let pre;toggle.onclick=()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));toggle.textContent=panel.hidden?'▸ GP':'▾ GP';if(!panel.hidden&&!pre)pre=add(panel,'pre',v.gp)};btn.onclick=()=>copyGP(v.gp,btn);if(v.tex!==null){const tex=label+v.tex+suffix;if(inline)body.append(inlineMath(tex));else math(body,tex)}else{add(body,'div','\\('+label+'\\)','poly-label');const b=add(body,'div',undefined,'poly-text');const shown=v.displayGp??v.gp;const greek={alpha:'α',beta:'β',gamma:'γ',delta:'δ'};if(shown.length>20000){b.textContent=shown.replace(/\b(alpha|beta|gamma|delta)\b/g,x=>greek[x]).replace(/\*/g,'·')}else{const re=/\b(alpha|beta|gamma|delta)\b|\^(\d+)|\*/g;let last=0,m;while((m=re.exec(shown))){if(m.index>last)b.append(shown.slice(last,m.index));if(m[2])add(b,'sup',m[2]);else b.append(m[1]?greek[m[1]]:'·');last=re.lastIndex}if(last<shown.length)b.append(shown.slice(last))}if(suffix)b.append(suffix)}return block}
+function traceCell(row,v,status){const c=add(row,'td',v===null?'—':String(v));if(status)c.setAttribute('title',status==='direct'?'Direct finite-field calculation':status==='transport'?'Exact unramified quadratic-character transport from previous trace':'Not certified');return c}
+function horizontal(p,traces,status=[]){const w=add(p,'div',undefined,'table-scroll'),t=add(w,'table',undefined,'trace-horizontal'),a=add(add(t,'thead'),'tr'),b=add(add(t,'tbody'),'tr');add(a,'th','Prime p').setAttribute('scope','row');add(b,'th','Parabolic Frobenius trace').setAttribute('scope','row');traces.forEach(([prime,v],i)=>{add(a,'th',String(prime)).setAttribute('scope','col');traceCell(b,v,status[i])});if(status.includes('transport'))add(p,'p','Traces not directly certified at some primes are retained only by exact unramified quadratic-character transport. Hover a value for its provenance. A dash means unavailable.');else add(p,'p','A dash means the trace is unavailable, not zero.');}
+function primeIdeals(p,traces,status=[]){const w=add(p,'div',undefined,'table-scroll'),t=add(w,'table',undefined,'trace-horizontal'),a=add(add(t,'thead'),'tr'),body=add(t,'tbody'),b=add(body,'tr'),c=add(body,'tr'),d=add(body,'tr');add(a,'th','Prime ideal 𝔭').setAttribute('scope','row');add(b,'th','Norm N𝔭').setAttribute('scope','row');add(c,'th','Prime decomposition').setAttribute('scope','row');add(d,'th','Parabolic Frobenius trace').setAttribute('scope','row');traces.forEach(([prime,norm,root,kind,v],i)=>{const label=root===null?'('+prime+')':'('+prime+', α'+(root===0?'':' − '+root)+')';add(a,'th',label).setAttribute('scope','col');add(b,'td',String(norm));add(c,'td',kind==='index'?'not certified':kind);traceCell(d,v,status[i])});add(p,'p','The trace is an integer at each prime ideal of the common number field. In split or ramified columns α reduces to the indicated residue; for an inert prime (p), α satisfies H modulo p in the quadratic residue field. Norms are less than 99. A dash means unavailable, not zero.');}
+function typeLabel(t){return String(t).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[Number(d)]).replace('*','∗')}
+function sub(p,title){return add(p,'section',undefined,'model-section').appendChild(el('h3',title)).parentElement}
+function tbl(p,heads,rows){const w=add(p,'div',undefined,'table-scroll'),t=add(w,'table'),tr=add(add(t,'thead'),'tr');heads.forEach(x=>add(tr,'th',x));const b=add(t,'tbody');rows.forEach(r=>{const tr=add(b,'tr');r.forEach(x=>{const td=add(tr,'td');if(x instanceof Node)td.append(x);else td.textContent=x??'—'})});return t}
+function typeTex(t){const m=/^I(\d+)(\*)?$/.exec(t);return m?'I_{'+m[1]+'}'+(m[2]?'^{*}':''):String(t).replace('*','^{*}')}
+function inlineMath(s){return el('span','\\('+s+'\\)')}
+function profileText(s){return /^\d{3}$/.test(String(s))?'('+String(s).split('').join(',')+')':String(s)}
+function conjugateCell(x,name){const a=el('span',(x.galois_conjugates_identifier||[Number(name.split(',').at(-1))]).join(','));if(x.galois_comparison_incomplete)a.setAttribute('title','Confirmed catalogue conjugates; some cross-record comparisons remain unverified.');return a}
+function hodgeDiamond(a,b){const root=el('div',undefined,'hodge-diamond');const H=[[1,0,0,1],[0,a,b,0],[0,b,a,0],[1,0,0,1]];const table=add(root,'table',undefined,'hodge-matrix');table.setAttribute('aria-label','Complete Hodge diamond, h superscript p q');const head=add(add(table,'thead'),'tr');add(head,'th','p / q');for(let q=0;q<=3;q++)add(head,'th',String(q));const body=add(table,'tbody');for(let p=0;p<=3;p++){const tr=add(body,'tr');add(tr,'th',String(p));for(let q=0;q<=3;q++){const c=add(tr,'td',String(H[p][q]));c.setAttribute('title',`h^(${p},${q})`);}}return root;}
+function resolutionInfo(item){const z=item[14];if(!z)return [];const [status,a,b,flags]=z;const labels=['No','Yes but not projective','Projective','Yes (projectivity unresolved)','Unresolved'];const rows=[['Crepant resolution over C',labels[status]]];if(a!==null&&b!==null){rows.push(['CY threefold (trivial K; h¹(O)=h²(O)=0)','Yes'],['Projective CY threefold',status===2?'Yes':status===1?'No':'Not certified'],['Hodge diamond',hodgeDiamond(a,b)]);}return rows;}
+async function show(item,target){
+ const [id,old,name,category,incidence,profile,degree,pairs,rid]=item;
+ const [x,r]=await Promise.all([D.get('model-map',id),D.pair(id)]);
+ if(!x||!r)throw Error('Missing model data');
+ const order=x.surface_order_in_original_record||[1,2];
+ target.replaceChildren();
+
+ const info=sub(target,'0. Model information');
+ tbl(info,['Property','Value'],[
+  ['Geometry identifier',name],
+  ['Galois conjugates identifier',conjugateCell(x,name)],
+  ['a + b type',category],
+  ['Incidence case',incidence],
+  ['Profile',profileText(profile)],
+  ['Joint support size',String(pairs.length)],
+  ['Common field degree',String(degree)],
+  ...resolutionInfo(item)
+ ]);
+ if(item[14]){const n=add(info,'p',item[14][0]===0?'No crepant resolution. Ordinary smooth projective resolutions exist, but are not crepant.':item[14][0]===3?'A smooth analytic crepant resolution exists; projectivity is not yet certified (global divisors require additional verification).':'Crepant resolution status is over C. CY is used here in the trivial-canonical, h¹(O)=h²(O)=0 sense, including non-Kähler Moishezon resolutions. Hodge numbers refer to the indicated crepant resolution.','resolution-note');}
+
+ const field=sub(target,'1. Common number field');
+ math(field,'K=\\mathbb{Q}(\\alpha)'+(Number(degree)===1?'=\\mathbb{Q}':'')+',\\quad H(\\alpha)=0,\\quad [\\mathbb{Q}(\\alpha):\\mathbb{Q}]='+degree);
+ gpMath(field,'H(\\alpha)=',X.expression(r.field.H_gp));
+ const oldParameters=r.field.parameters||[];
+ const parameterBox=add(field,'div');
+ const setup=add(field,'div',undefined,'gp-setup');add(setup,'span','GP setup (for exact field evaluation): ');const setupBtn=add(setup,'button','Copy field setup');setupBtn.type='button';
+ const gpName=n=>n==='gamma'?'Gamma':n;
+ const gpExpr=s=>s.replace(/\bgamma\b/g,'Gamma');
+ let activeParameters=oldParameters;
+ function showParameters(parameters){activeParameters=parameters;if(window.MathJax?.typesetClear)window.MathJax.typesetClear([parameterBox]);parameterBox.replaceChildren();for(const par of parameters)gpMath(parameterBox,'\\'+par.name+'=',X.expression(par.gp));if(parameters.some(p=>p.name==='gamma'))add(parameterBox,'p','GP uses Gamma for γ because gamma is a built-in function.','gp-parameter-note');}
+ showParameters(oldParameters);
+ setupBtn.onclick=()=>copyGP('iferr(kill(t),err,0); iferr(kill(alpha),err,0); iferr(kill(beta),err,0); iferr(kill(Gamma),err,0); iferr(kill(delta),err,0); iferr(kill(H),err,0); t; alpha; H = '+r.field.H_gp+'; alpha = Mod(alpha,H);\n'+activeParameters.map(par=>gpName(par.name)+' = '+gpExpr(par.gp)+';').join('\n'),setupBtn);
+ const surfaces=sub(target,'2. The two elliptic surfaces');
+ math(surfaces,'E_i:y_i^2=x_i^3+A_i x_i+B_i');
+ const oldValues=X.calculate(r,order),controls=[],bodies=[];
+ let compact=null,loading=null;
+ const getCompact=()=>{if(!loading)loading=D.get('compact-map',rid).then(v=>{if(!v)throw Error('Missing compact equations');compact=v;return v}).catch(e=>{loading=null;throw e});return loading};
+ function draw(i,use){const body=bodies[i];if(window.MathJax?.typesetClear)window.MathJax.typesetClear([body]);body.replaceChildren();const values=use?X.calculate(compact,order):oldValues;for(const key of ['A','B'])gpMath(body,key+'_{'+(i+1)+'}(t)=',values[i][key]);}
+ function updateField(){const wanted=controls.some(c=>c&&c.checked)&&compact?compact.parameters:oldParameters;const key=JSON.stringify(wanted);if(key!==JSON.stringify(activeParameters)){showParameters(wanted);parameterBox.dataset.mathDone='';typesetV39(parameterBox)}}
+ for(let i=0;i<2;i++){const box=add(surfaces,'div',undefined,'surface'),h=add(box,'h4',undefined,'surface-heading');let control=null;if(x.compact_available){const label=add(h,'label',undefined,'compact-toggle');control=add(label,'input');control.type='checkbox';control.checked=false;control.setAttribute('aria-label','Show compact equations for Surface '+(i+1));add(label,'span','Compact');}add(h,'span','Surface '+(i+1));controls.push(control);const body=add(box,'div');bodies.push(body);draw(i,false);if(control)control.onchange=async()=>{control.disabled=true;try{if(control.checked)await getCompact();updateField();draw(i,control.checked);body.dataset.mathDone='';await typesetV39(body)}catch(e){control.checked=false;updateField();draw(i,false);body.dataset.mathDone='';add(body,'p','Unable to load compact equations: '+e.message,'error');await typesetV39(body)}finally{control.disabled=false}};}
+
+ const fs=sub(target,'3. Singular-fiber positions and Kodaira types');
+ const fiberRows=(r.fibers?.groups||[]).map(g=>{
+  const t1=g.kodaira_types[order[0]-1],t2=g.kodaira_types[order[1]-1];
+  const pos=el('div');
+  if(g.location==='infinity')gpMath(pos,'',{tex:'t=\\infty',gp:'+oo'},'',true);
+  else gpMath(pos,'F(t)=',X.expression(g.position_gp),'=0',true);
+  return [typeLabel(t1),typeLabel(t2),String(g.degree),pos];
+ });
+ tbl(fs,['Surface 1','Surface 2','Root count','Position'],fiberRows);
+
+ if(Number(degree)===1&&r.parabolic_frobenius){
+  const pf=sub(target,'4. Parabolic Frobenius traces (p < 99)');
+  if(r.parabolic_frobenius.lmfdb_label&&r.parabolic_frobenius.twist_D!==null&&r.parabolic_frobenius.twist_D!==undefined){
+   tbl(pf,['LMFDB label','Quadratic twist D'],[[r.parabolic_frobenius.lmfdb_label,String(r.parabolic_frobenius.twist_D)]]);
+  }
+  horizontal(pf,r.parabolic_frobenius.traces,r.parabolic_frobenius.trace_status||[]);
+ }else if(Number(degree)===2&&r.parabolic_frobenius?.prime_ideal_traces){
+  const pf=sub(target,'4. Parabolic Frobenius traces (N𝔭 < 99)');
+  primeIdeals(pf,r.parabolic_frobenius.prime_ideal_traces,r.parabolic_frobenius.trace_status||[]);
+ }
+
+ await typesetV39(target);
+}
+window.V39Details={show};
+})();

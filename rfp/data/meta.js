@@ -1,0 +1,1 @@
+V39map("meta",{"format":"V47_EXPLICIT_OPTIONAL_COMPACT_GALOIS_GEOMETRY","summary":{"models":18179,"records":6602,"rational_models":2283,"rational_trace_records":2283,"geometry_types":4444},"indexFiles":[]});
