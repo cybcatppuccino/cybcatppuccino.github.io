@@ -21,6 +21,16 @@ async function hbDetails(p,id){
  const t=tbl(p,['Property','Value'],[['Label',m.label],['Base field',inlineMath('\\mathbb Q(\\sqrt{'+f.field+'})')],['Base field class number',String(f.classNumber)],['Weight',inlineMath('(4,4)')],['Reference level',inlineMath(f.levelTex)],['Level norm',String(f.norm)],['Coefficient field',inlineMath('\\mathbb Q')],['Quadratic twist',body]]);
  const controlsRow=add(t.lastChild,'tr'), controlsCell=add(controlsRow,'td');controlsCell.setAttribute('colspan','2');controlsCell.append(block);
 }
+// One lazily loaded theta GP certificate per eligible classical form.
+async function thetaDetails(p,label){
+ if(!label)return;const N=Number(String(label).split('.')[0]);if(!(N>2500&&N<100000))return;
+ const map=await D.map('theta-index'),key=map[label];if(!key)return;
+ const block=add(p,'div',undefined,'gp-formula theta-gp-controls'),row=add(block,'div',undefined,'gp-formula-row'),tools=add(row,'div',undefined,'gp-tools'),body=add(row,'div','Theta certificate','gp-math'),toggle=add(tools,'button','▸ GP'),btn=add(tools,'button','Copy GP'),panel=add(block,'div',undefined,'gp-panel');
+ toggle.type=btn.type='button';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Show or hide theta certificate GP code');btn.setAttribute('aria-label','Copy theta certificate GP code');panel.hidden=true;
+ let promise,pre;const payload=()=>promise||(promise=D.map(key).then(x=>{if(typeof x.gp!=='string')throw Error('Missing theta GP code');return x.gp}).catch(e=>{promise=null;throw e}));
+ toggle.onclick=async()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));toggle.textContent=panel.hidden?'▸ GP':'▾ GP';if(!panel.hidden&&!pre){toggle.disabled=true;try{pre=add(panel,'pre',await payload())}catch(e){panel.hidden=true;toggle.setAttribute('aria-expanded','false');toggle.textContent='▸ GP';toggle.setAttribute('title',String(e))}finally{toggle.disabled=false}}};
+ btn.onclick=async()=>{btn.disabled=true;try{await copyGP(await payload(),btn)}catch(e){btn.textContent='GP unavailable';setTimeout(()=>btn.textContent='Copy GP',1200)}finally{btn.disabled=false}};
+}
 function traceCell(row,v,status){const c=add(row,'td',v===null?'—':String(v));if(status)c.setAttribute('title',status==='direct'?'Direct finite-field calculation':status==='transport'?'Exact unramified quadratic-character transport from previous trace':'Not certified');return c}
 function modularTraceRow(body,traces,mf){if(!mf?.modular_form_traces)return;const vals=new Map(mf.modular_form_traces),row=add(body,'tr'),th=add(row,'th','Modular form trace');th.setAttribute('scope','row');const source=mf.modular_form_trace_source||'Untwisted classical modular form';th.setAttribute('title',source);for(const [p] of traces){const c=add(row,'td',vals.has(p)?String(vals.get(p)):'—');c.setAttribute('title','Untwisted classical modular form trace at rational p='+p+'; '+source)}}
 function horizontal(p,traces,status=[],mf=null){const w=add(p,'div',undefined,'table-scroll'),t=add(w,'table',undefined,'trace-horizontal'),a=add(add(t,'thead'),'tr'),b=add(add(t,'tbody'),'tr');add(a,'th','Prime p').setAttribute('scope','row');add(b,'th','Parabolic Frobenius trace').setAttribute('scope','row');traces.forEach(([prime,v],i)=>{add(a,'th',String(prime)).setAttribute('scope','col');traceCell(b,v,status[i])});modularTraceRow(t.lastChild,traces,mf);if(status.includes('transport'))add(p,'p','Traces not directly certified at some primes are retained only by exact unramified quadratic-character transport. Hover a value for its provenance. A dash means unavailable.');else add(p,'p','A dash means the trace is unavailable, not zero.');}
@@ -92,6 +102,7 @@ async function show(item,target){
   if(r.parabolic_frobenius.lmfdb_label&&r.parabolic_frobenius.twist_D!==null&&r.parabolic_frobenius.twist_D!==undefined){
    tbl(pf,['Modular form label','Quadratic twist D'],[[r.parabolic_frobenius.lmfdb_label,String(r.parabolic_frobenius.twist_D)]]);
   }
+  await thetaDetails(pf,r.parabolic_frobenius.lmfdb_label);
   horizontal(pf,r.parabolic_frobenius.traces,r.parabolic_frobenius.trace_status||[],r.parabolic_frobenius);
  }else if(Number(degree)===2&&r.parabolic_frobenius?.prime_ideal_traces){
   const pf=sub(target,'4. Parabolic Frobenius traces (p < 99)');
