@@ -361,5 +361,347 @@
       "distinct_labels": 305
     },
     "display_scope": "Only modular-form label and quadratic twist D are added/updated in section 4. Original Frobenius trace arrays are unchanged."
+  },
+  "classical_round12": {
+    "round": 12,
+    "level_interval": [
+      2500,
+      3000
+    ],
+    "target_models": 117,
+    "levels_total": 501,
+    "levels_with_completed_tests": 355,
+    "levels_fully_covered": 264,
+    "model_level_pairs_total": 58617,
+    "model_level_pairs_completed": 31702,
+    "mod101_pairs_completed": 31584,
+    "priority_levels": 208,
+    "priority_pairs": 3688,
+    "priority_pairs_completed": 3482,
+    "priority_levels_fully_covered": 206,
+    "exact_zero_rational_newspace_levels": [
+      2500,
+      2560,
+      2592,
+      2816,
+      2916
+    ],
+    "new_matches": 1,
+    "high_prime_traces_added_to_experiment": 2425,
+    "high_prime_trace_range": [
+      101,
+      199
+    ],
+    "original_traces_recomputed_and_matched": 2385,
+    "resulting_catalogue": {
+      "degree1_models_labelled": 2167,
+      "degree1_models_unlabelled": 116,
+      "degree2_models_labelled": 500,
+      "total_models_labelled": 2667,
+      "distinct_labels": 306
+    },
+    "limitations": "Finite trace matching, not a global isomorphism proof. No claim of exhaustive coverage; all unfinished pairs are identified in the coverage audit. Bad-prime support is a prioritization heuristic, not an exclusion under arbitrary finite-trace matching. The local label is not an official LMFDB label; D=1 is a matching representative, not a uniqueness claim for arbitrary discriminants."
+  },
+  "classical_round14": {
+    "round": 14,
+    "models_with_new_classical_label": 93,
+    "new_reference_labels": 46,
+    "new_distinct_levels": 44,
+    "new_exact_reference_models": 9,
+    "new_analytic_candidate_models": 84,
+    "unresolved": 23,
+    "total_classical_models": 2760,
+    "total_classical_records": 2716,
+    "degree1_classical_models": 2260,
+    "degree2_classical_models": 500,
+    "distinct_classical_labels": 352,
+    "prime_values_per_form": 25,
+    "total_reference_trace_values": 8800,
+    "total_model_trace_cells_rational_prime_count": 69000,
+    "old_rational_signed_comparisons": 48171,
+    "old_rational_signed_conflicts": 0,
+    "new_signed_comparisons": 44121,
+    "geometry_models": 116,
+    "geometry_rows": 674,
+    "soft_geometry_disagreements_models": 71,
+    "new_reference_labels_data": {
+      "7200.4.a.?1": {
+        "N": 7200,
+        "source": "fricke_experiment",
+        "group": "local1",
+        "exact_reference": true
+      },
+      "3840.4.a.?1": {
+        "N": 3840,
+        "source": "fricke_experiment",
+        "group": "local2",
+        "exact_reference": true
+      },
+      "3402.4.a.?1": {
+        "N": 3402,
+        "source": "conductor_audit_exact",
+        "group": "G01637",
+        "exact_reference": true
+      },
+      "3840.4.a.?2": {
+        "N": 3840,
+        "source": "fricke_experiment",
+        "group": "local4",
+        "exact_reference": true
+      },
+      "3360.4.a.?1": {
+        "N": 3360,
+        "source": "conductor_audit",
+        "group": "G00466",
+        "exact_reference": false
+      },
+      "6615.4.a.?1": {
+        "N": 6615,
+        "source": "conductor_audit",
+        "group": "G00478",
+        "exact_reference": false
+      },
+      "4074.4.a.?1": {
+        "N": 4074,
+        "source": "conductor_audit",
+        "group": "G00555",
+        "exact_reference": false
+      },
+      "29958.4.a.?1": {
+        "N": 29958,
+        "source": "conductor_audit",
+        "group": "G00590",
+        "exact_reference": false
+      },
+      "4746.4.a.?1": {
+        "N": 4746,
+        "source": "conductor_audit",
+        "group": "G00591",
+        "exact_reference": false
+      },
+      "195870.4.a.?1": {
+        "N": 195870,
+        "source": "conductor_audit",
+        "group": "G00601",
+        "exact_reference": false
+      },
+      "120030.4.a.?1": {
+        "N": 120030,
+        "source": "conductor_audit",
+        "group": "G00604",
+        "exact_reference": false
+      },
+      "79230.4.a.?1": {
+        "N": 79230,
+        "source": "conductor_audit",
+        "group": "G00605",
+        "exact_reference": false
+      },
+      "195360.4.a.?1": {
+        "N": 195360,
+        "source": "conductor_audit",
+        "group": "G00611",
+        "exact_reference": false
+      },
+      "34890.4.a.?1": {
+        "N": 34890,
+        "source": "conductor_audit",
+        "group": "G00615",
+        "exact_reference": false
+      },
+      "18570.4.a.?1": {
+        "N": 18570,
+        "source": "conductor_audit",
+        "group": "G00616",
+        "exact_reference": false
+      },
+      "70410.4.a.?1": {
+        "N": 70410,
+        "source": "conductor_audit",
+        "group": "G00625",
+        "exact_reference": false
+      },
+      "96054.4.a.?1": {
+        "N": 96054,
+        "source": "conductor_audit",
+        "group": "G00637",
+        "exact_reference": false
+      },
+      "4740.4.a.?1": {
+        "N": 4740,
+        "source": "conductor_audit",
+        "group": "G00647",
+        "exact_reference": false
+      },
+      "388860.4.a.?1": {
+        "N": 388860,
+        "source": "conductor_audit",
+        "group": "G00643",
+        "exact_reference": false
+      },
+      "9660.4.a.?1": {
+        "N": 9660,
+        "source": "conductor_audit",
+        "group": "G00644",
+        "exact_reference": false
+      },
+      "12930.4.a.?1": {
+        "N": 12930,
+        "source": "conductor_audit",
+        "group": "G00651",
+        "exact_reference": false
+      },
+      "11190.4.a.?1": {
+        "N": 11190,
+        "source": "conductor_audit",
+        "group": "G00652",
+        "exact_reference": false
+      },
+      "77610.4.a.?1": {
+        "N": 77610,
+        "source": "conductor_audit",
+        "group": "G00667",
+        "exact_reference": false
+      },
+      "65760.4.a.?1": {
+        "N": 65760,
+        "source": "conductor_audit",
+        "group": "G00661",
+        "exact_reference": false
+      },
+      "10620.4.a.?1": {
+        "N": 10620,
+        "source": "conductor_audit",
+        "group": "G00669",
+        "exact_reference": false
+      },
+      "26670.4.a.?1": {
+        "N": 26670,
+        "source": "conductor_audit",
+        "group": "G00684",
+        "exact_reference": false
+      },
+      "19866.4.a.?1": {
+        "N": 19866,
+        "source": "conductor_audit",
+        "group": "G00696",
+        "exact_reference": false
+      },
+      "9618.4.a.?1": {
+        "N": 9618,
+        "source": "conductor_audit",
+        "group": "G00697",
+        "exact_reference": false
+      },
+      "26208.4.a.?1": {
+        "N": 26208,
+        "source": "conductor_audit",
+        "group": "G00702",
+        "exact_reference": false
+      },
+      "8946.4.a.?1": {
+        "N": 8946,
+        "source": "conductor_audit",
+        "group": "G00736",
+        "exact_reference": false
+      },
+      "6566.4.a.?1": {
+        "N": 6566,
+        "source": "fricke_experiment",
+        "group": "local42",
+        "exact_reference": false
+      },
+      "6468.4.a.?1": {
+        "N": 6468,
+        "source": "conductor_audit",
+        "group": "G00739",
+        "exact_reference": false
+      },
+      "6900.4.a.?1": {
+        "N": 6900,
+        "source": "conductor_audit",
+        "group": "G00761",
+        "exact_reference": false
+      },
+      "17550.4.a.?1": {
+        "N": 17550,
+        "source": "conductor_audit",
+        "group": "G00762",
+        "exact_reference": false
+      },
+      "4662.4.a.?1": {
+        "N": 4662,
+        "source": "conductor_audit",
+        "group": "G00795",
+        "exact_reference": false
+      },
+      "4620.4.a.?1": {
+        "N": 4620,
+        "source": "conductor_audit",
+        "group": "G00803",
+        "exact_reference": false
+      },
+      "9240.4.a.?1": {
+        "N": 9240,
+        "source": "conductor_audit",
+        "group": "G00804",
+        "exact_reference": false
+      },
+      "10050.4.a.?1": {
+        "N": 10050,
+        "source": "conductor_audit",
+        "group": "G00808",
+        "exact_reference": false
+      },
+      "4110.4.a.?1": {
+        "N": 4110,
+        "source": "fricke_experiment",
+        "group": "local45",
+        "exact_reference": false
+      },
+      "649440.4.a.?1": {
+        "N": 649440,
+        "source": "conductor_audit",
+        "group": "G00834",
+        "exact_reference": false
+      },
+      "996300.4.a.?1": {
+        "N": 996300,
+        "source": "fricke_experiment",
+        "group": "local69",
+        "exact_reference": false
+      },
+      "26670.4.a.?2": {
+        "N": 26670,
+        "source": "fricke_experiment",
+        "group": "local62",
+        "exact_reference": false
+      },
+      "19872.4.a.?1": {
+        "N": 19872,
+        "source": "conductor_audit",
+        "group": "G00948",
+        "exact_reference": false
+      },
+      "20832.4.a.?1": {
+        "N": 20832,
+        "source": "conductor_audit",
+        "group": "G00954",
+        "exact_reference": false
+      },
+      "12768.4.a.?1": {
+        "N": 12768,
+        "source": "conductor_audit",
+        "group": "G00973",
+        "exact_reference": false
+      },
+      "16224.4.a.?1": {
+        "N": 16224,
+        "source": "conductor_audit",
+        "group": "G00975",
+        "exact_reference": false
+      }
+    },
+    "limitations": "Geometry screening estimates raw valuations and collisions, not Artin conductors. All admitted level and twist prime factors supported by equations; exponent ranges deliberately broad. Possible geometric degeneration without ramification of target 2D summand; soft deviations retained. Analytic candidates are provisional, not proofs of modularity or minimality. Reference trace for dim2 means Galois orbit trace at rational p, repeated at split prime-ideal columns, not a base-change trace."
   }
 }

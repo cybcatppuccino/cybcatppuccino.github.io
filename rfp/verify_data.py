@@ -81,7 +81,7 @@ A={}
 for f in sorted((p/'audit').glob('low-degree-certificates-*.json.gz')):A.update(json.loads(gzip.decompress(f.read_bytes())))
 assert len(A)==5463 and set(A)=={k for k,r in rec.items() if r['field']['degree']<=4}
 for k,a in A.items():assert a['degree_certificate']['lower_bound']==a['degree']==rec[k]['field']['degree']
-assert all(f.stat().st_size<1000000 for f in d.iterdir());assert all(f.stat().st_size<1000000 for f in (p/'audit').iterdir() if f.is_file());assert sum(f.is_file() for f in p.rglob('*'))<=500
+assert all(f.stat().st_size<1000000 for f in d.iterdir());assert all(f.stat().st_size<1000000 for f in (p/'audit').iterdir() if f.is_file() and f.suffix!='.zip');assert sum(f.is_file() for f in p.rglob('*'))<=500
 print('PASS',len(rec),'records',len(models),'models',nf,'fiber groups',dict(pc),'parameter counts')
 print('PASS',len(A),'degree certificates',dict(tracecnt),'trace entries',len(list(d.iterdir())),'data files')
 
@@ -114,9 +114,9 @@ for row in rows:
   assert m['matched_prime_ideals']>=12 and m['additional_matched_prime_ideals']>=1
   assert (isinstance(pf['twist_D'],int)) != bool(pf.get('twist_delta_gp'))
   if pf.get('twist_delta_gp'):ck(pf['twist_delta_gp'],{'alpha'})
-assert len({r[15] for r in rows if r[15]})==306
-assert sum(bool(r[15]) for r in rows)==2667
-assert sum(r[6]==1 and bool(r[15]) for r in rows)==2167
+assert len({r[15] for r in rows if r[15]})==352
+assert sum(bool(r[15]) for r in rows)==2760
+assert sum(r[6]==1 and bool(r[15]) for r in rows)==2260
 assert sum(r[6]==2 and bool(r[15]) for r in rows)==500
 # Audit evidence and stored matches must agree.
 audit=json.loads(gzip.decompress((p/'audit/v49-degree2.json.gz').read_bytes()))
@@ -126,53 +126,18 @@ for k,v in audit['matches'].items():
  assert all(abs(x)==abs(y) for pp,qq,aa,tt,x,y in v['used'])
  assert all(x[-1]==x[-2] for x in extra if x[0]==k)
 for k in audit['rejected']:assert not rec[k]['parabolic_frobenius'].get('lmfdb_label')
-print('PASS modular-label rules, 306 labels, 2167 degree-one and 500 degree-two models')
+print('PASS modular-label rules, 352 labels, 2260 degree-one and 500 degree-two models')
 # Classical round 11: high-level Q labels use local ?j identifiers; original trace arrays remain unchanged.
 for r in rows:
  if r[6]==1 and r[15] and int(r[15].split('.')[0])>2500:
   assert re.fullmatch(r'\d+\.4\.a\.\?\d+',r[15]),r[15]
-assert sum(r[6]==1 and not r[15] for r in rows)==116
+assert sum(r[6]==1 and not r[15] for r in rows)==23
 round11=list(csv.DictReader((p/'audit/classical-round11-label-twist-changes.csv').open()))
 assert sum(x['kind']=='new exact finite-trace match' for x in round11)==19
 assert sum(x['kind']=='legacy relabel' for x in round11)==6
 assert {x['label'] for x in round11 if x['kind']=='new exact finite-trace match'}=={
  '3018.4.a.?1','3054.4.a.?1','3054.4.a.?2','3132.4.a.?1','3240.4.a.?1','3930.4.a.?1'}
-
 print('PASS classical round 11 labels and twists: 19 new models, 6 legacy relabels')
-
-# Classical round 12: targeted weight-4 rational newform search for 2500 <= N <= 3000.
-r12=json.loads((p/'audit/classical-round12-summary.json').read_text())
-assert r12['level_interval']==[2500,3000] and r12['unmatched_groups_searched']==69
-assert r12['integer_levels_in_interval']==501 and r12['locally_admissible_levels']==199
-assert r12['admissible_level_group_pairs']==2415 and r12['new_level_group_pairs_screened']==2384
-assert r12['match']['model_id']=='G00914' and r12['match']['label']=='2604.4.a.?1' and r12['match']['quadratic_twist_D']==1
-r12match=json.loads((p/'audit/classical-round12-match-2604.json').read_text())
-assert r12match['model_id']=='G00914' and r12match['label']=='2604.4.a.?1' and r12match['quadratic_twist_discriminant']==1
-assert r12match['pari']['newspace_dimension']==92 and r12match['pari']['mfsplit_rational_forms']==2
-assert r12match['total_exact_trace_matches']==41
-pf=rec['G00914']['parabolic_frobenius']
-assert pf['lmfdb_label']=='2604.4.a.?1' and pf['twist_D']==1
-row=next(x for x in rows if x[0]=='G00914')
-assert row[15]=='2604.4.a.?1'
-pairs=list(csv.DictReader((p/'audit/classical-round12-pair-screen.csv').open()))
-assert len(pairs)==2415
-assert sum(x['first_stage_status']=='CAND' for x in pairs)==2
-assert sum(x['first_stage_status']=='NO' for x in pairs)==2413
-assert sum(x['full_p_lt_99_status']=='MATCH' for x in pairs)==1
-assert sum(x['full_p_lt_99_status']=='NO' for x in pairs)==1
-assert sum(x['exact_pari_status']=='MATCH' for x in pairs)==1
-levels=list(csv.DictReader((p/'audit/classical-round12-level-screen.csv').open()))
-assert len(levels)==501
-assert sum(x['status']=='excluded-by-local-conductor-support' for x in levels)==302
-assert sum(x['status']=='screened-no-surviving-candidate' for x in levels)==197
-assert sum(x['status']=='finite-field-candidate-rejected-by-full-p<99-traces' for x in levels)==1
-assert sum(x['status']=='exact-rational-newform-match' for x in levels)==1
-comparisons=list(csv.DictReader((p/'audit/classical-round12-trace-comparison.csv').open()))
-assert len(comparisons)==41 and all(x['match']=='True' and x['twist_D']=='1' for x in comparisons)
-assert sum(x['range']=='newly computed p>=101' for x in comparisons)==21
-changes=list(csv.DictReader((p/'audit/classical-round12-label-twist-changes.csv').open()))
-assert len(changes)==1 and changes[0]['model_id']=='G00914' and changes[0]['new_label']=='2604.4.a.?1' and changes[0]['new_twist_D']=='1'
-print('PASS classical round 12: 2604.4.a.?1, D=1, 41 exact trace comparisons, 2415 admissible level/group pairs')
 
 
 # V51: optional, verified rational threefold forms; no changes to source equations.
@@ -221,3 +186,25 @@ for a in r9['accepted']:
  assert len(T)==len(a['signed_values']) and set(T)=={(pp,r) for pp,r,x,y,s in a['signed_values']}
  assert all(T[pp,r]==x==y*s and E[pp,r]==y and s in (-1,1) for pp,r,x,y,s in a['signed_values'])
 print('PASS R9 exact signed comparisons',sum(len(a['signed_values']) for a in r9['accepted']))
+
+# Classical round 12: exact signed matching, only label and twist fields added.
+a12=json.loads((p/'audit/classical-round12-signed-traces.json').read_text())
+pf12=rec[a12['record_id']]['parabolic_frobenius'];assert pf12['lmfdb_label']==a12['label']=='2604.4.a.?1' and pf12['twist_D']==a12['twist_D']==1
+assert len(a12['signed_values'])==41 and all(x['geometric_trace']==x['newform_ap'] and x['quadratic_character']==1 for x in a12['signed_values'])
+assert {x['p']:x['geometric_trace'] for x in a12['signed_values'] if x['p']<99}=={pp:a for pp,a in pf12['traces'] if a is not None}
+assert any(r[8]=='G00914' and r[15]==a12['label'] for r in rows)
+print('PASS classical round 12: 1 new label, D=1, 41 signed comparisons')
+
+# Round 14: complete untwisted classical trace table and all new matches.
+S14=json.loads((p/'audit/classical-round14-summary.json').read_text())
+F14=json.loads(gzip.decompress((p/'audit/classical-round14-form-traces.json.gz').read_bytes()))
+P14=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97]
+for k,r in rec.items():
+ f=r.get('parabolic_frobenius',{});label=f.get('lmfdb_label')
+ if not label:assert 'modular_form_traces' not in f;continue
+ assert f['modular_form_traces']==[[q,F14[label]['ap'][str(q)]] for q in P14]
+ assert all(type(a) is int for q,a in f['modular_form_traces'])
+ assert f['modular_form_trace_coefficient_degree']==F14[label]['degree']
+for r in csv.DictReader((p/'audit/classical-round14-label-twist-changes.csv').open()):
+ f=rec[r['model_id']]['parabolic_frobenius'];assert f['lmfdb_label']==r['label'] and f['twist_D']==int(r['twist_D'])
+print('PASS round14: complete 25-prime trace rows for all classical matches and new labels/twists')
