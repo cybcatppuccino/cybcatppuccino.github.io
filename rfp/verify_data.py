@@ -149,3 +149,18 @@ for r in rows:
   a,b=r[14][1:3];g=T[r[0]]
   assert (g["h11"],g["h21"],g["euler"])==(a,b,2*(a-b))
 print("PASS",len(T),"CY topological data entries; Euler from resolved-fiber sum")
+# Hilbert/Bianchi R1–R8: keep the independent supplement separate from the original catalogue.
+hbm=read('hb-models.js'); hbf=read('hb-forms.js'); hbfmap=read('hb-form-map.js'); hbmmap=read('hb-model-detail-map.js')
+assert len(hbm)==632 and len(hbf)==115 and set(hbfmap)==set(hbf) and set(hbmmap)==set(hbm)
+assert set(hbm)<=set(models) and set(x['label'] for x in hbm.values())==set(hbf)
+assert all(re.fullmatch(r'[HB]\.sqrt-?\d+\.\d+\.[a-z]+',label) for label in hbf)
+assert all(v['vectorAvailable'] for v in hbf.values())
+assert sum(bool(v['matrixBlocks']) for v in hbf.values())==59
+assert sum(f.stat().st_size for f in d.glob('hb-*'))<=5_000_000
+assert sum(hbf[v['label']]['field']>0 for v in hbm.values())==364
+assert sum(hbf[v['label']]['field']<0 for v in hbm.values())==268
+assert sum(hbf[v['label']]['field']==-15 for v in hbm.values())==8
+assert all(hbf[v['label']]['norm']==int(v['label'].split('.')[2]) for v in hbm.values())
+assert all(rec[models[mid]['record_id']]['field']['degree']==2 for mid in hbm)
+assert all(chunk in manifest for chunk in list(hbfmap.values())+list(hbmmap.values()))
+print('PASS R1-R8 Hilbert/Bianchi supplement: 632 models, 115 form labels, 115 vectors, 59 matrix-bearing labels')

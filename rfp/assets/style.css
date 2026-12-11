@@ -62,3 +62,6 @@
  .gp-tools button{min-width:48px}
  .gp-math{max-width:calc(100% - 52px)}
 }
+
+/* Hilbert/Bianchi: GP controls occupy a full-width row beneath the twist. */
+.hb-gp-controls{margin:0}.hb-gp-controls .gp-tools{flex-direction:row;padding-top:0}.hb-gp-controls .gp-panel{white-space:normal}.model-section .table-scroll .hb-gp-controls{min-width:0}
