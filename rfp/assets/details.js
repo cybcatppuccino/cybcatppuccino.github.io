@@ -45,15 +45,16 @@ function conjugateCell(x,name){const a=el('span',(x.galois_conjugates_identifier
 function resolutionInfo(item){const z=item[14];if(!z)return [];const [status,a,b,flags]=z;const labels=['No','Yes but not projective','Projective'];const rows=[['Crepant resolution over C',labels[status]]];if(a!==null&&b!==null){rows.push(['CY threefold (trivial K; h¹(O)=h²(O)=0)','Yes'],['Projective CY threefold',status===2?'Yes':'No'],['Topological data',inlineMath('h^{1,1}='+a+',\\quad h^{2,1}='+b+',\\quad \\chi='+2*(a-b))]);}return rows;}
 async function show(item,target){
  const [id,old,name,category,incidence,profile,degree,pairs,rid]=item;
- const [x,r]=await Promise.all([D.get('model-map',id),D.pair(id)]);
+ const [x,r,orbits]=await Promise.all([D.get('model-map',id),D.pair(id),D.map('orbit-map')]);
  if(!x||!r)throw Error('Missing model data');
  const order=x.surface_order_in_original_record||[1,2];
  target.replaceChildren();
 
  const info=sub(target,'0. Model information');
  tbl(info,['Property','Value'],[
-  ['Geometry identifier',name],
+  ['Geometry identifier',name.replace(/,\d+$/,'')],
   ['Galois conjugates identifier',conjugateCell(x,name)],
+  ['G number',orbits.members[orbits.byG[Number(old.slice(1))]].join(',')],
   ['a + b type',category],
   ['Incidence case',incidence],
   ['Profile',profileText(profile)],
