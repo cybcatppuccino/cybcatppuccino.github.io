@@ -12,6 +12,14 @@ async function hbDetails(p,id){
  const models=await D.map('hb-models'), m=models[id]; if(!m)return;
  const f=(await D.map('hb-forms'))[m.label]; if(!f)throw Error('Missing modular form '+m.label);
  add(p,'h4','Associated '+(f.field>0?'Hilbert':'Bianchi')+' modular form candidate');
+ if(f.analyticCandidate){
+  const body=el('div'), v=X.expression(m.twist);
+  if(v.tex!==null)body.append(inlineMath(v.tex));else body.textContent=m.twist.replace(/\balpha\b/g,'α').replace(/\*/g,'·');
+  if(m.referenceConjugate){body.append(' (conjugate reference: ');body.append(inlineMath('\\alpha\\mapsto '+m.conjugationTex));body.append(')');}
+  const t=tbl(p,['Property','Value'],[['Label',m.label],['Base field',inlineMath('\\mathbb Q(\\sqrt{'+f.field+'})')],['Base field class number',String(f.classNumber)],['Weight',inlineMath('(4,4)')],['Reference level',f.levelTex?inlineMath(f.levelTex):'/'],['Level norm',String(f.norm)],['Coefficient field',inlineMath('\\mathbb Q')],['Quadratic twist',body]]);
+  t.setAttribute('title','Analytic conductor and finite trace candidate; not a certified newform or proven minimal conductor.');
+  return;
+ }
  const block=el('div',undefined,'gp-formula hb-gp-controls'),row=add(block,'div',undefined,'gp-formula-row'),tools=add(row,'div',undefined,'gp-tools'),body=el('div'),toggle=add(tools,'button','▸ GP'),btn=add(tools,'button','Copy GP'),panel=add(block,'div',undefined,'gp-panel');
  toggle.type=btn.type='button';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Show or hide GP expression');btn.setAttribute('aria-label','Copy GP expression');panel.hidden=true;
  const v=X.expression(m.twist); if(v.tex!==null)body.append(inlineMath(v.tex));else body.textContent=m.twist.replace(/\balpha\b/g,'α').replace(/\*/g,'·');
