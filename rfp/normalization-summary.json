@@ -253,5 +253,113 @@
       "dim1_nonrational": 134,
       "dim2_rational": 30
     }
+  },
+  "classical_round11": {
+    "round": "classical-targeted-round11",
+    "requested_level_range": [
+      2500,
+      6000
+    ],
+    "new_exact_matches_from_previous_round": {
+      "models": 19,
+      "distinct_reference_forms": 6,
+      "levels": [
+        3018,
+        3054,
+        3132,
+        3240,
+        3930
+      ],
+      "prime_trace_comparisons": 412,
+      "signed_comparison_failures": 0,
+      "label_scheme": "N.4.a.?j; within-level j follows first-discovery order"
+    },
+    "legacy_high_level_relabels": {
+      "2700.4.a.?1": 1,
+      "3456.4.a.?1": 5
+    },
+    "extension_4001_6000": {
+      "finite_field_sieve": {
+        "auxiliary_prime": 101,
+        "completed_levels": [
+          4056,
+          4140,
+          4284,
+          4368,
+          4428,
+          4572,
+          4788,
+          4940,
+          5148,
+          5220,
+          5460,
+          5580
+        ],
+        "level_group_tests": 96,
+        "surviving_candidates": 0,
+        "note": "Each tested group was constrained by all available source traces at p<99 with p not dividing the candidate level. This is a mod-101 screen, not a global proof."
+      },
+      "pari_exact_rational_newform_search": [
+        {
+          "level": 4032,
+          "newspace_dimension": 180,
+          "rational_newforms": 52,
+          "trace_matches": 0,
+          "status": "complete"
+        },
+        {
+          "level": 4116,
+          "newspace_dimension": 144,
+          "rational_newforms": 0,
+          "trace_matches": 0,
+          "status": "complete"
+        },
+        {
+          "level": 4320,
+          "newspace_dimension": 192,
+          "rational_newforms": 8,
+          "trace_matches": 0,
+          "status": "complete"
+        },
+        {
+          "level": 4500,
+          "newspace_dimension": 120,
+          "rational_newforms": 0,
+          "trace_matches": 0,
+          "status": "complete"
+        },
+        {
+          "level": 4860,
+          "newspace_dimension": 144,
+          "rational_newforms": 0,
+          "trace_matches": 0,
+          "status": "complete"
+        },
+        {
+          "level": 6000,
+          "newspace_dimension": 288,
+          "rational_newforms": 0,
+          "trace_matches": 0,
+          "status": "complete"
+        },
+        {
+          "level": 5292,
+          "newspace_dimension": 164,
+          "rational_newforms": null,
+          "trace_matches": null,
+          "status": "mfinit complete; mfsplit not completed within 7.5 minutes"
+        }
+      ],
+      "new_matches_found_in_4001_6000": 0,
+      "method_limit": "Candidate levels were prioritized using source bad-prime support and mfdim; the search did not exhaust all 2,000 levels or all possible ramified twist supports. A negative mod-101 screen is not treated as a proof of global nonexistence."
+    },
+    "resulting_catalogue": {
+      "degree1_models_labelled": 2166,
+      "degree1_models_unlabelled": 117,
+      "degree2_models_labelled": 500,
+      "total_models_labelled": 2666,
+      "distinct_labels": 305
+    },
+    "display_scope": "Only modular-form label and quadratic twist D are added/updated in section 4. Original Frobenius trace arrays are unchanged."
   }
 }

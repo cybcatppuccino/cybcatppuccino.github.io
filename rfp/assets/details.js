@@ -89,7 +89,7 @@ async function show(item,target){
  if(Number(degree)===1&&r.parabolic_frobenius){
   const pf=sub(target,'4. Parabolic Frobenius traces (p < 99)');
   if(r.parabolic_frobenius.lmfdb_label&&r.parabolic_frobenius.twist_D!==null&&r.parabolic_frobenius.twist_D!==undefined){
-   tbl(pf,['LMFDB label','Quadratic twist D'],[[r.parabolic_frobenius.lmfdb_label,String(r.parabolic_frobenius.twist_D)]]);
+   tbl(pf,['Modular form label','Quadratic twist D'],[[r.parabolic_frobenius.lmfdb_label,String(r.parabolic_frobenius.twist_D)]]);
   }
   horizontal(pf,r.parabolic_frobenius.traces,r.parabolic_frobenius.trace_status||[]);
  }else if(Number(degree)===2&&r.parabolic_frobenius?.prime_ideal_traces){

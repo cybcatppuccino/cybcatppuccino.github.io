@@ -1,0 +1,20 @@
+level,method,newspace_dimension,target_groups,rational_newforms,matches,status
+4056,modular-symbols finite-field sieve mod 101,233,17,,0 candidates,complete
+4140,modular-symbols finite-field sieve mod 101,110,10,,0 candidates,complete
+4284,modular-symbols finite-field sieve mod 101,120,7,,0 candidates,complete
+4368,modular-symbols finite-field sieve mod 101,216,13,,0 candidates,complete
+4428,modular-symbols finite-field sieve mod 101,160,4,,0 candidates,complete
+4572,modular-symbols finite-field sieve mod 101,158,4,,0 candidates,complete
+4788,modular-symbols finite-field sieve mod 101,134,7,,0 candidates,complete
+4940,modular-symbols finite-field sieve mod 101,216,5,,0 candidates,complete
+5148,modular-symbols finite-field sieve mod 101,150,8,,0 candidates,complete
+5220,modular-symbols finite-field sieve mod 101,140,5,,0 candidates,complete
+5460,modular-symbols finite-field sieve mod 101,144,12,,0 candidates,complete
+5580,modular-symbols finite-field sieve mod 101,150,4,,0 candidates,complete
+4032,"PARI/GP mfinit + mfsplit(M,1)",180,all 75,52,0 trace matches,complete
+4116,"PARI/GP mfinit + mfsplit(M,1)",144,all 75,0,0 trace matches,complete
+4320,"PARI/GP mfinit + mfsplit(M,1)",192,all 75,8,0 trace matches,complete
+4500,"PARI/GP mfinit + mfsplit(M,1)",120,all 75,0,0 rational newforms,complete
+4860,"PARI/GP mfinit + mfsplit(M,1)",144,all 75,0,0 rational newforms,complete
+6000,"PARI/GP mfinit + mfsplit(M,1)",288,all 75,0,0 rational newforms,complete
+5292,"PARI/GP mfinit + mfsplit(M,1)",164,all 75,,not checked,mfsplit incomplete after 7.5 min

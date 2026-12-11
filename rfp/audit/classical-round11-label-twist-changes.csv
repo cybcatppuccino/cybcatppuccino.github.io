@@ -1,0 +1,26 @@
+model_id,record_id,kind,level,label,twist_D,old_label,old_D,reference_id,group,comparisons,method
+G00586,G00586,new exact finite-trace match,3018,3018.4.a.?1,12,,,exact3018,local11,22,Exact modular symbols
+G01866,G01866,new exact finite-trace match,3018,3018.4.a.?1,-15,,,exact3018,local11,22,Exact modular symbols
+G00574,G00574,new exact finite-trace match,3018,3018.4.a.?1,60,,,exact3018,local11,22,Exact modular symbols
+G01870,G01870,new exact finite-trace match,3018,3018.4.a.?1,-120,,,exact3018,local11,22,Exact modular symbols
+G01881,G01881,new exact finite-trace match,3018,3018.4.a.?1,8,,,exact3018,local11,22,Exact modular symbols
+G00577,G00577,new exact finite-trace match,3018,3018.4.a.?1,-4,,,exact3018,local11,22,Exact modular symbols
+G00813,G00813,new exact finite-trace match,3054,3054.4.a.?2,-120,,,exact3054local43,local43,20,Exact modular symbols
+G02105,G02105,new exact finite-trace match,3054,3054.4.a.?2,8,,,exact3054local43,local43,20,Exact modular symbols
+G00578,G00578,new exact finite-trace match,3054,3054.4.a.?1,24,,,exact3054,local8,22,Exact modular symbols
+G01867,G01867,new exact finite-trace match,3054,3054.4.a.?1,8,,,exact3054,local8,22,Exact modular symbols
+G00575,G00575,new exact finite-trace match,3054,3054.4.a.?1,-20,,,exact3054,local8,22,Exact modular symbols
+G01871,G01871,new exact finite-trace match,3054,3054.4.a.?1,60,,,exact3054,local8,22,Exact modular symbols
+G00585,G00585,new exact finite-trace match,3054,3054.4.a.?1,12,,,exact3054,local8,22,Exact modular symbols
+G01880,G01880,new exact finite-trace match,3054,3054.4.a.?1,24,,,exact3054,local8,22,Exact modular symbols
+G00763,G00763,new exact finite-trace match,3132,3132.4.a.?1,-4,,,new3132.log#2,local34,21,PARI mfsplit
+G02091,G02091,new exact finite-trace match,3132,3132.4.a.?1,-3,,,new3132.log#2,local34,21,PARI mfsplit
+G00692,G00692,new exact finite-trace match,3240,3240.4.a.?1,8,,,prior3240.log#2,local7,22,PARI mfsplit
+G00636,G00636,new exact finite-trace match,3930,3930.4.a.?1,12,,,exact3930,local16,22,Exact modular symbols
+G00641,G00641,new exact finite-trace match,3930,3930.4.a.?1,8,,,exact3930,local16,22,Exact modular symbols
+G00251,G00251,legacy relabel,3456,3456.4.a.?1,24,3456.4.a.a,24,legacy-existing,,,legacy association retained; not revalidated in this round
+G00264,G00264,legacy relabel,3456,3456.4.a.?1,24,3456.4.a.a,24,legacy-existing,,,legacy association retained; not revalidated in this round
+G00417,G00417,legacy relabel,2700,2700.4.a.?1,-24,2700.4.a.j,-24,legacy-existing,,,legacy association retained; not revalidated in this round
+G00890,G00890,legacy relabel,3456,3456.4.a.?1,1,3456.4.a.a,1,legacy-existing,,,legacy association retained; not revalidated in this round
+G01401,G01401,legacy relabel,3456,3456.4.a.?1,8,3456.4.a.a,8,legacy-existing,,,legacy association retained; not revalidated in this round
+G01408,G01408,legacy relabel,3456,3456.4.a.?1,-3,3456.4.a.a,-3,legacy-existing,,,legacy association retained; not revalidated in this round

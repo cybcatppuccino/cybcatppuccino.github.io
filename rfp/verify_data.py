@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Validate the catalogue, compressed shards, equations, prime ideal trace tables, and size limits."""
-import pathlib,json,gzip,base64,hashlib,re,collections,math,sys
+import pathlib,json,gzip,base64,hashlib,re,collections,math,sys,csv
 sys.set_int_max_str_digits(0)
 p=pathlib.Path(__file__).resolve().parent;d=p/'data'
 def read(f):return json.loads((d/f).read_text().split(',',1)[1].rstrip().removesuffix(');'))
@@ -107,16 +107,16 @@ print('PASS geometry metadata and flags',dict(counts))
 assert all(len(v['parameters'])>len(rec[k]['field'].get('parameters',[])) for k,v in compact.items())
 for row in rows:
  pf=rec[row[8]].get('parabolic_frobenius',{}); label=pf.get('lmfdb_label') if row[6] in (1,2) else None
- expected=label if label and re.fullmatch(r'\d+\.4\.[a-z]+\.[a-z]+',label) else None
+ expected=label if label and (re.fullmatch(r'\d+\.4\.[a-z]+\.[a-z]+',label) or re.fullmatch(r'\d+\.4\.a\.\?\d+',label)) else None
  assert row[15]==expected and row[14][0] in (0,1,2)
  if label and row[6]==2:
   m=pf['modular_match']; assert m['coefficient_field_degree'] in (1,2) and m['status']=='experimental_match'
   assert m['matched_prime_ideals']>=12 and m['additional_matched_prime_ideals']>=1
   assert (isinstance(pf['twist_D'],int)) != bool(pf.get('twist_delta_gp'))
   if pf.get('twist_delta_gp'):ck(pf['twist_delta_gp'],{'alpha'})
-assert len({r[15] for r in rows if r[15]})==299
-assert sum(bool(r[15]) for r in rows)==2647
-assert sum(r[6]==1 and bool(r[15]) for r in rows)==2147
+assert len({r[15] for r in rows if r[15]})==305
+assert sum(bool(r[15]) for r in rows)==2666
+assert sum(r[6]==1 and bool(r[15]) for r in rows)==2166
 assert sum(r[6]==2 and bool(r[15]) for r in rows)==500
 # Audit evidence and stored matches must agree.
 audit=json.loads(gzip.decompress((p/'audit/v49-degree2.json.gz').read_bytes()))
@@ -126,7 +126,19 @@ for k,v in audit['matches'].items():
  assert all(abs(x)==abs(y) for pp,qq,aa,tt,x,y in v['used'])
  assert all(x[-1]==x[-2] for x in extra if x[0]==k)
 for k in audit['rejected']:assert not rec[k]['parabolic_frobenius'].get('lmfdb_label')
-print('PASS V49 compact rules, 299 modular labels, 2147 degree-one and 500 degree-two models')
+print('PASS modular-label rules, 305 labels, 2166 degree-one and 500 degree-two models')
+# Classical round 11: high-level Q labels use local ?j identifiers; original trace arrays remain unchanged.
+for r in rows:
+ if r[6]==1 and r[15] and int(r[15].split('.')[0])>2500:
+  assert re.fullmatch(r'\d+\.4\.a\.\?\d+',r[15]),r[15]
+assert sum(r[6]==1 and not r[15] for r in rows)==117
+round11=list(csv.DictReader((p/'audit/classical-round11-label-twist-changes.csv').open()))
+assert sum(x['kind']=='new exact finite-trace match' for x in round11)==19
+assert sum(x['kind']=='legacy relabel' for x in round11)==6
+assert {x['label'] for x in round11 if x['kind']=='new exact finite-trace match'}=={
+ '3018.4.a.?1','3054.4.a.?1','3054.4.a.?2','3132.4.a.?1','3240.4.a.?1','3930.4.a.?1'}
+print('PASS classical round 11 labels and twists: 19 new models, 6 legacy relabels')
+
 
 # V51: optional, verified rational threefold forms; no changes to source equations.
 D51=json.loads(gzip.decompress((p/'audit/v51-descent-certificates.json.gz').read_bytes()))
@@ -151,16 +163,26 @@ for r in rows:
 print("PASS",len(T),"CY topological data entries; Euler from resolved-fiber sum")
 # Hilbert/Bianchi R1–R8: keep the independent supplement separate from the original catalogue.
 hbm=read('hb-models.js'); hbf=read('hb-forms.js'); hbfmap=read('hb-form-map.js'); hbmmap=read('hb-model-detail-map.js')
-assert len(hbm)==632 and len(hbf)==115 and set(hbfmap)==set(hbf) and set(hbmmap)==set(hbm)
+assert len(hbm)==644 and len(hbf)==119 and set(hbfmap)==set(hbf) and set(hbmmap)==set(hbm)
 assert set(hbm)<=set(models) and set(x['label'] for x in hbm.values())==set(hbf)
 assert all(re.fullmatch(r'[HB]\.sqrt-?\d+\.\d+\.[a-z]+',label) for label in hbf)
 assert all(v['vectorAvailable'] for v in hbf.values())
 assert sum(bool(v['matrixBlocks']) for v in hbf.values())==59
 assert sum(f.stat().st_size for f in d.glob('hb-*'))<=5_000_000
-assert sum(hbf[v['label']]['field']>0 for v in hbm.values())==364
-assert sum(hbf[v['label']]['field']<0 for v in hbm.values())==268
+assert sum(hbf[v['label']]['field']>0 for v in hbm.values())==368
+assert sum(hbf[v['label']]['field']<0 for v in hbm.values())==276
 assert sum(hbf[v['label']]['field']==-15 for v in hbm.values())==8
 assert all(hbf[v['label']]['norm']==int(v['label'].split('.')[2]) for v in hbm.values())
 assert all(rec[models[mid]['record_id']]['field']['degree']==2 for mid in hbm)
 assert all(chunk in manifest for chunk in list(hbfmap.values())+list(hbmmap.values()))
-print('PASS R1-R8 Hilbert/Bianchi supplement: 632 models, 115 form labels, 115 vectors, 59 matrix-bearing labels')
+print('PASS R1-R9 Hilbert/Bianchi supplement: 644 models, 119 form labels, 119 vectors, 59 matrix-bearing labels')
+
+# R9: exact source trace, sign and stored eigenvalue agreement.
+r9=json.loads(gzip.decompress((p/'audit/hb-round9.json.gz').read_bytes()))
+for a in r9['accepted']:
+ mid=a['model'];label=a['label'];assert hbm[mid]['label']==label
+ rr=rec[models[mid]['record_id']]['parabolic_frobenius']['prime_ideal_traces'];T={(pp,r):v for pp,q,r,kind,v in rr if isinstance(v,int)}
+ E={(pp,None if r=='NA' else r):v for pp,r,v in json.loads(re.search(r'hecke_eigenvalues=(.*?);',r9['reference_forms'][label]['code'])[1])}
+ assert len(T)==len(a['signed_values']) and set(T)=={(pp,r) for pp,r,x,y,s in a['signed_values']}
+ assert all(T[pp,r]==x==y*s and E[pp,r]==y and s in (-1,1) for pp,r,x,y,s in a['signed_values'])
+print('PASS R9 exact signed comparisons',sum(len(a['signed_values']) for a in r9['accepted']))
