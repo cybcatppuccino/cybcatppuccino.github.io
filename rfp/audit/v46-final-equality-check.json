@@ -1,6 +1,0 @@
-{
-  "pass": 4766,
-  "unverified": [],
-  "source_records_unchanged": true,
-  "method": "Independent GP equality on the final explicit formula strings; formal equality first when parameter definitions agree, otherwise evaluate in declared Q(alpha)."
-}
