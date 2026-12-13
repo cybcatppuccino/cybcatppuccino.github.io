@@ -123,6 +123,7 @@ async function show(item,target){
    const note='Classical newform with coefficient field degree '+m.coefficient_field_degree+'; experimental match at '+m.matched_prime_ideals+' original and '+m.additional_matched_prime_ideals+' additional prime ideals.'+(m.source_bad_prime_ideals_unchecked?' '+m.source_bad_prime_ideals_unchecked+' prime ideal at the source level was not checked.':'');
    add(pf,'p',note);
   }
+  await thetaDetails(pf,f.lmfdb_label);
   await hbDetails(pf,id);
   primeIdeals(pf,r.parabolic_frobenius.prime_ideal_traces,r.parabolic_frobenius.trace_status||[],r.parabolic_frobenius);
  }
