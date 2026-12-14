@@ -105,3 +105,32 @@ and `node tests/test_runtime.cjs` for the existing and new interaction tests.
 The old verify_data.py has an inherited stale Hilbert/Bianchi count assertion
 at line 186, which also fails on the unmodified Round 23 input; this unrelated
 assertion and the underlying data were not changed in Round 26.
+
+Round 27: completed all Round 26 isogeny degree keys
+-----------------------------------------------------
+All 121 remaining directed keys (70 independent degree conditions, including
+19 self keys) now have characteristic-zero witnesses. Each new witness was
+independently checked from the original Weierstrass equations and its exact
+field embedding/PGL matrix: both modular polynomial identities, all
+homogeneous Kodaira support intersections (including infinity), and the two
+constant differential/Kummer ratios. 88 distinct newly recorded witnesses,
+all 88 checks passed. The 49 previously composition-only distinct orbit pairs
+now have direct degree certificates as well. The scope remains the finite
+cyclic/CM representative catalogue of Round 26, not an enumeration of all
+scalar multiples, CM endomorphisms, or individual complex Galois embeddings.
+
+All 21,371 directed keys now have exact fiber-pair comparison tables; 601
+are self keys. 21,479 comparison variants and 15,004 verified witness IDs.
+There are zero unverified isogeny degree keys in the Round 27 UI. Only the
+candidate-specific Isogeny messages, badges, Status button and disclosure
+branch were removed. The normal Compare/Hide controls, table columns,
+default collapsed state, representative-orientation notes, and all other
+UI/data are retained. The 5,483 orbits, 18,179 Geometry entries, 2,872 global
+classes and 991 rational-subcatalogue classes are unchanged.
+
+See audit/round27-isogeny-reproduction.zip for the targeted search, exact
+certificate data, independent GP checks, twist ratios, alignment matrices,
+rebuild scripts and verification report. The historical Round 26 reproduction
+archive remains unchanged. Run python tests/verify_isogeny.py and
+node tests/test_runtime.cjs. The inherited unrelated verify_data.py assertion
+noted above is unchanged.

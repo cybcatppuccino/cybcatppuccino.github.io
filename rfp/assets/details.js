@@ -51,7 +51,7 @@ function inlineMath(s){return el('span','\\('+s+'\\)')}
 function profileText(s){return /^\d{3}$/.test(String(s))?'('+String(s).split('').join(',')+')':String(s)}
 function conjugateCell(x,name){const a=el('span',(x.galois_conjugates_identifier||[Number(name.split(',').at(-1))]).join(','));if(x.galois_comparison_incomplete)a.setAttribute('title','Confirmed catalogue conjugates; some cross-record comparisons remain unverified.');return a}
 function resolutionInfo(item){const z=item[14];if(!z)return [];const [status,a,b,flags]=z;const labels=['No','Yes but not projective','Projective'];const rows=[['Crepant resolution over C',labels[status]]];if(a!==null&&b!==null){rows.push(['CY threefold (trivial K; h¹(O)=h²(O)=0)','Yes'],['Projective CY threefold',status===2?'Yes':'No'],['Topological data',inlineMath('h^{1,1}='+a+',\\quad h^{2,1}='+b+',\\quad \\chi='+2*(a-b))]);}return rows;}
-// Round 26: direct geometric isogeny witnesses, grouped by ordered cyclic degrees.
+// Round 27: certified geometric isogeny witnesses, grouped by ordered cyclic degrees.
 let isogenyPanelSeq=0;
 function fiberPairText(pair){return '('+pair.map(typeLabel).join(', ')+')'}
 function signature(groups,order){const counts=new Map();for(const g of groups){const p=JSON.stringify([g[0][order[0]-1],g[0][order[1]-1]]);counts.set(p,(counts.get(p)||0)+g[1])}return JSON.stringify([...counts].sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0))}
@@ -68,23 +68,20 @@ function isogenySection(info,data,item,r,order,orbit){
  if(!data.rows.length){add(box,'p','No nontrivial cyclic isogeny to a catalogue orbit or nontrivial cyclic self-isogeny in the finite classification. Scalar multiplication is not listed.','isogeny-note');return}
  if(item[6]>1){const p=add(box,'p',undefined,'isogeny-note');p.append('Geometric witnesses use representative ',orbitLink(orbit,sourceG),'. They certify orbit-level correspondences over a common constant extension, not the identification of individual complex embeddings.');if(orientation==='transported')p.append(' Fiber types and degrees are reordered to the current displayed surface types.');if(orientation==='ambiguous')p.append(' The two orientations have the same source fiber-type signature; the representative surface order is used.');if(orientation==='representative')p.append(' The representative surface order and fiber types are shown instead of an unverified identification with this record.');}
  if(data.rows.some(row=>row[2]===0||row[3]===0))add(box,'p','CM marks an isotrivial factor: degree 1 is the representative over the algebraic closure, with additional CM self-isogenies not enumerated.','isogeny-note');
- const unverified=data.rows.filter(row=>!row[6].length).length;
- if(unverified)add(box,'p',unverified+' degree candidate'+(unverified===1?' is':'s are')+' not individually certified; no exact fiber-pair arrows are shown for those rows.','isogeny-note');
  const wrap=add(box,'div',undefined,'table-scroll'),table=add(wrap,'table',undefined,'isogeny-table'),head=add(add(table,'thead'),'tr');for(const h of ['Isogeny degree','Target orbit','Surface correspondence','Fiber pairs'])add(head,'th',h).setAttribute('scope','col');const body=add(table,'tbody');
  for(const row of data.rows){
-  const [target,swap,n,m,targetG,targetOrder,variants,path]=row,targetOrbit='O'+target,exact=variants.length>0;
+  const [target,swap,n,m,targetG,targetOrder,variants]=row,targetOrbit='O'+target;
   const degree=sourceOrder.map(i=>[n,m][i-1]),mapped=sourceOrder.map(i=>swap?3-i:i),targetSlots=mapped.map(i=>targetOrder.indexOf(i)+1);
   const dtext='deg ('+degree.map(v=>v===0?'1 (CM)':String(v)).join(', ')+')';
-  const tr=add(body,'tr',undefined,'isogeny-key-row'+(exact?'':' isogeny-candidate'));
-  const dcell=add(tr,'td',dtext);if(!exact)add(dcell,'span','Candidate','isogeny-status');
+  const tr=add(body,'tr',undefined,'isogeny-key-row');
+  add(tr,'td',dtext);
   const tcell=add(tr,'td');tcell.append(orbitLink(targetOrbit));if(targetOrbit===orbit)add(tcell,'span',' (self)','isogeny-status');
   add(tr,'td','1 → '+targetSlots[0]+', 2 → '+targetSlots[1]);
-  const bcell=add(tr,'td'),btn=add(bcell,'button',exact?'▸ Compare':'▸ Status','isogeny-toggle');btn.type='button';btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-label',(exact?'Compare fiber pairs for ':'Show candidate status for ')+dtext+' to '+targetOrbit);
+  const bcell=add(tr,'td'),btn=add(bcell,'button','▸ Compare','isogeny-toggle');btn.type='button';btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-label','Compare fiber pairs for '+dtext+' to '+targetOrbit);
   const disclosure=add(body,'tr',undefined,'isogeny-comparison-row');disclosure.hidden=true;const panel=add(disclosure,'td');panel.setAttribute('colspan','4');const id='isogeny-comparison-'+(++isogenyPanelSeq);disclosure.setAttribute('id',id);btn.setAttribute('aria-controls',id);let built=false;
   btn.onclick=()=>{
-   disclosure.hidden=!disclosure.hidden;btn.setAttribute('aria-expanded',String(!disclosure.hidden));btn.textContent=disclosure.hidden?(exact?'▸ Compare':'▸ Status'):'▾ Hide';
+   disclosure.hidden=!disclosure.hidden;btn.setAttribute('aria-expanded',String(!disclosure.hidden));btn.textContent=disclosure.hidden?'▸ Compare':'▾ Hide';
    if(disclosure.hidden||built)return;built=true;
-   if(!exact){add(panel,'p',targetOrbit===orbit?'This individual cyclic/CM self-map is a finite-field candidate, not a characteristic-zero certificate.':'The orbit equivalence is certified, but this particular degree and surface correspondence is still a finite-field candidate.','isogeny-note');if(path.length)add(panel,'p','Certified orbit path: '+path.join(' → '),'isogeny-note');return}
    const p=add(panel,'p',undefined,'isogeny-note');p.append(orbitLink(orbit,sourceG),' → ',orbitLink(targetOrbit,targetG),' · Target pairs follow the mapped source-factor order.');
    variants.forEach(([pairs,refs],i)=>{
     if(variants.length>1)add(panel,'h5','Fiber correspondence '+(i+1));
