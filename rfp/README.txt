@@ -59,3 +59,49 @@ The record payload changes are limited to modular-form label and quadratic twist
 Classical round 12 (levels 2500–3000): G00914 -> 2604.4.a.?1, D=1. Exact rational newspace at level 2604, 20 stored traces and 21 independently computed higher-prime geometric traces match with signs. Higher-prime traces and all coverage evidence are audit-only. No changes to original traces, UI source, or other labels. See audit/classical-round12-summary.json and search-levels CSV for incomplete coverage. Local ?j labels are provisional.
 
 Round 14: merged three analytic experiments and recomputed geometric bad-prime / collision / valuation screening from elliptic-surface equations. 93 new model labels (46 distinct provisional local newform identifiers); 23 rational models remain unlabelled. All classical matches now include a full untwisted Modular form trace row at the 25 rational primes p<99, including source bad primes. Degree-two coefficient fields use Galois-orbit traces, repeated at underlying rational prime columns, not base-change prime-ideal traces. Candidate associations and geometry estimates are experimental, not proofs. See audit/classical-round14-summary.json, all116 CSV, bad-reduction CSV, label-twist changes, form trace data and reproduction archive.
+
+Round 26: geometric isogeny catalogue (Model information / Isogeny)
+-----------------------------------------------------------------
+All 5,483 orbit entries now have an Isogeny subsection. The previously
+certified 2,872 geometric classes and 991 classes on the rational subcatalogue
+are unchanged. Each listed key consists of source orbit, target orbit, ordered
+cyclic degrees, and possible exchange of the factors. Trivial (1,1) self-maps
+without a CM factor, including automorphisms, and arbitrary scalar
+multiplications are not separately listed. Isotrivial CM factors are marked;
+the CM degree sentinel is shown as 1 (CM), the geometric degree-one
+representative, rather than as a degree-zero isogeny. Additional CM
+endomorphisms are not exhaustively enumerated.
+
+The Compare/Hide button expands/collapses a table of the actual paired Kodaira
+fiber types, with root multiplicity, for each distinct certified correspondence
+of fiber types. Target pairs are in mapped source-factor order; the surface
+correspondence column identifies their order in the target representative.
+For orbit entries whose displayed record differs from the proof representative,
+the source orientation is transported only when uniquely determined by the
+fiber-type signature; otherwise the representative order is explicitly
+identified. No identification of individual complex Galois embeddings is
+asserted. Root counts are grouped by identical paired Kodaira types, not by
+an arbitrary ordering of roots of the support polynomials.
+
+Of 21,371 displayed directed keys, 21,250 are individually certified and
+121 remain finite-field candidates. All certified class-level targets are
+listed. 49 distinct unordered orbit pairs still have composition-only proof
+rather than an individual direct degree certificate. Candidate rows use a
+Status button and never fabricate an exact fiber comparison. New targeted
+characteristic-zero proofs certified 639 formerly candidate directed keys
+(549 new witnesses, 548 recorded constant twist pairs). Exact homogeneous
+support intersections were checked by PARI/GP for 14,916 witnesses, including
+points at infinity, with no failed checks. These support checks supplement
+the isogeny proofs; equality of support alone does not prove an isogeny.
+The exact fiber correspondences yield 21,358 displayed comparison variants.
+
+The ten new compressed shards and small orbit map use the original offline
+lazy loader. Original model equations, geometry/field records, orbit IDs,
+modular labels, traces, introduction and search filters are unchanged.
+See audit/round26-isogeny-reproduction.zip for prior input tables, new proof
+logs, exact-support scripts and matrices, generation code, and validation
+reports. Run `python tests/verify_isogeny.py` for a complete new-data audit
+and `node tests/test_runtime.cjs` for the existing and new interaction tests.
+The old verify_data.py has an inherited stale Hilbert/Bianchi count assertion
+at line 186, which also fails on the unmodified Round 23 input; this unrelated
+assertion and the underlying data were not changed in Round 26.

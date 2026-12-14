@@ -65,3 +65,21 @@
 
 /* Hilbert/Bianchi: GP controls occupy a full-width row beneath the twist. */
 .hb-gp-controls{margin:0}.hb-gp-controls .gp-tools{flex-direction:row;padding-top:0}.hb-gp-controls .gp-panel{white-space:normal}.model-section .table-scroll .hb-gp-controls{min-width:0}
+
+/* Round 26: compact isogeny subsection, one disclosure button per degree key. */
+.isogeny-section{margin:14px 0 0;padding:10px 0 0;border-top:1px solid var(--rule)}
+.model-section .isogeny-section h4{margin:0 0 5px}
+.isogeny-summary,.isogeny-note,.isogeny-certificate{font:.78rem/1.5 var(--sans);color:var(--muted)}
+.isogeny-table th,.isogeny-table td{padding:6px 8px;vertical-align:middle}
+.isogeny-key-row td:first-child,.isogeny-key-row td:nth-child(2),.isogeny-key-row td:nth-child(3){white-space:nowrap}
+.isogeny-status{display:block;font:.72rem/1.35 var(--sans);color:var(--muted)}
+.isogeny-toggle{min-height:28px;padding:4px 8px;font:.75rem var(--sans);white-space:nowrap}
+.isogeny-comparison-row[hidden]{display:none}
+.isogeny-comparison-row>td{background:var(--shade);padding:8px 12px 12px;vertical-align:top}
+.isogeny-comparison-row .table-scroll{margin:6px 0 8px}
+.isogeny-pairs{min-width:100%;background:var(--paper)}
+.isogeny-pairs th,.isogeny-pairs td{white-space:nowrap;padding:5px 9px}
+.isogeny-pairs th:nth-child(2),.isogeny-pairs td:nth-child(2){text-align:center;width:28px}
+.isogeny-pairs th:last-child,.isogeny-pairs td:last-child{text-align:right}
+.isogeny-comparison-row h5{font-size:.85rem;margin:8px 0 3px}
+@media(max-width:470px){.isogeny-table th,.isogeny-table td{padding:5px 6px}.isogeny-toggle{font-size:.68rem;padding:3px 5px}.isogeny-summary,.isogeny-note,.isogeny-certificate{font-size:.72rem}.isogeny-comparison-row>td{padding:6px 8px}}
