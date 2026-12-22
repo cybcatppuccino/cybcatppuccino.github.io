@@ -79,9 +79,9 @@ const cfg67={"assets":{"book-00":{"url":"data/book-00.js","encoding":"b85","leng
 // V67ver5: immutable, content-addressed lazy assets.
 // Retain only loaded packed bytes/text, never expanded book/TT/DFS state.
 // All transferable callers already copy the shared bytes (or assemble a new book).
-const OFFLINE_RELEASE67='V67ver6';
+const OFFLINE_RELEASE67='V67ver7';
 const assetMeta67={"book-00":{"key":"44c20a005b77983498f79a4bdd0528ddf1b830f4427d340decedb0c7aa176e4c","bytes":400000,"sha":"f85a5a120f5dbf5b2118e7d3526169254efe215e6ee824d3615684a4ae2d6219","fnv":"3598446d"},"book-01":{"key":"aa9f68c4cac127ef3d70df3dfde7e9cbf1e0150952bfa8cddff4b4abf50f9627","bytes":400000,"sha":"fee73b86dac40e2ae2b20fcac741466f0de0c9b89aab59ea0f2bd689dcae2a2e","fnv":"70cf7631"},"book-02":{"key":"dfa6a9157cd88812c5de09b34f32e9bf4935b42d36726c05efc92179f8826a38","bytes":400000,"sha":"6546e69f8c9b930dadaf61def6e9a09d3915bf465a6f447a171f38c24b919ca0","fnv":"ea39e61f"},"book-03":{"key":"c619570dcef76ba4de710c86c97f1da6a9c4f56e5b28fc7fac67cada5684ef33","bytes":400000,"sha":"4f6674c231928b109b5a07d69b7d9a405de385cc56e7ea9da4dca7afcfc9236e","fnv":"1eb01be9"},"book-04":{"key":"a97c08b76d3875325d530c0e9f109666b97699c4c447ba78a105f8d54ca26415","bytes":400000,"sha":"2f1e4ad13a61f150bb7718538386f841b9ca1ec74f403b03ce401f72ab135d41","fnv":"345e8fec"},"book-05":{"key":"fae33925031b196fa8f10ca05705d3de19da693d45def793b5f288328de18b2d","bytes":400000,"sha":"47ee76e30d57d823fb13b4c99bb83cac727a9f0d2b2e6a5b1d8050f5c0b0fa2a","fnv":"719c88de"},"book-06":{"key":"a43f2cb4897ef18ea366bbf3b5f30787e8ffc9aa0c9608f23a430d5b90502d99","bytes":400000,"sha":"6a440a7d9b6ffc83b3ac7d48c071c62b75a71e89f262275acc38a76e7134acdf","fnv":"91a2293c"},"book-07":{"key":"08336b927a4493e5ee393e60f4626497da25dc014e2c77067b564ca0c21451b7","bytes":400000,"sha":"599ccd071df3e920da5d2219556289711ce88329fd069df412983ba6fa4479b8","fnv":"35e33194"},"book-08":{"key":"e27656931c7fbc7707f048ba25af23aacb36d706419f1de93d8db37e093e7043","bytes":400000,"sha":"37183e4a64d0d4c91c982298ddec6f8c2f5d4b584943fbb33a6a9b6a25183cea","fnv":"1abaa704"},"book-09":{"key":"ecd81b045e637be812d0333d7a71a88cbe48800023294fa1a308425a31d52373","bytes":400000,"sha":"ba098b7e9a7458b524ff2cb5fecc53e763024d7f7fc0d54e67c36d536b5f4ba5","fnv":"dd3c5c45"},"book-10":{"key":"688bd99846ac85873d4645883f5a1371372ee94f9f9e196c8afd80a544f9ad19","bytes":400000,"sha":"ce793aa59450470e1c3c9d4ab93eca5ddccbe45754386c2ab1ec159e9adf0ed3","fnv":"a81f871d"},"book-11":{"key":"192d6b5233acfb85b1247b182d9ca9a4707e514657adde666bb07a2680758eea","bytes":400000,"sha":"b3e3c1e89578a35775e358b10e8b09de9dfea4635083cc98872db6df2f6c7610","fnv":"77f21685"},"book-12":{"key":"40beedc669fb35727149b49b66d837eb8082841729f04d3a9055b34f1f879425","bytes":160656,"sha":"310149743138e6368e9a21791f2095d79f1bc17077d4bc2d1da506e2b03c0a77","fnv":"e41d93c2"},"extra":{"key":"2c441ea72feca6a7620dfdb7b3c658672b52697b3df1464ceb58fe1db083c384","bytes":159808,"sha":"316031933527cad9bbe24b46223d20972ad9e0599ff3f15e122744bb0e5f7d7f","fnv":"32a74e44"},"main-wasm":{"key":"3f9842c29fd289e68c1ef3c3a3a7aa2a4c06bb6b9af880d9a2f1a25db55f1e54","bytes":94696,"sha":"db0d3e4de09c222e4ce0e1c2ba0b738377c5f2be38059c6f3d651c3ab5616ea4","fnv":"66f707a1"},"mate-normal":{"key":"46d5cf729f3983ea9fd90e90c6ee8381cd144e3837bfc0c9f4113097e7e95d5f","bytes":51595,"sha":"7e5a302edf5405e35fcf34583c4db599b7e76c7f3a6acb5d32510fd8e828c079","fnv":"25f9529e"},"mate-low":{"key":"03456f5962a3cc1ead6be1baa578e615772c2b85694217132144ff2b85a36586","bytes":51587,"sha":"abe9435ea45ad7ccf2bc6b0517ce3d83020d4ed1ebfe0d364ff8537300bfee2b","fnv":"371e5e31"},"continuous-worker":{"key":"9592d90e37afe26bc21c0c40c6d2667981b091b803e58387073e7dc65c18d635","bytes":32577,"sha":"f152a5802bdc094a626317a7505d60db9facdc0d87073488f8161f4809b38377","fnv":"ff125d4d"},"index-directory":{"key":"22609944d238176dd9d0d3cc68872feb75b6827855ccdd50502f4e729a131de7","bytes":8050,"sha":"c5185f91e4cbfbe60d7a2f5348d9e73539b7d262764f5ee6c0d3e6d1ece73cd3","fnv":"0b0409b2"},"index-00":{"key":"9d602a3d62ba5efb857e18a54af6239bcbda5923300e1dd2466fa6e4b41baa93","bytes":64934,"sha":"34d8d65636f2e6470c74de7744fdec88d66df1b3afbcbce50b361268bdbf3794","fnv":"6ba52403"},"index-01":{"key":"f8d3b9bfdbb6690a23f7cb7be0d0e0e0f99cb53966c7b16ecb0b39022fd40576","bytes":242502,"sha":"52c88a649ccdfbccf3f109b02fb5acc3770d752f6154ba6c04f013ffa6b2211f","fnv":"e49cd1d9"},"index-02":{"key":"6a9d72e7ae81183b8a7ba62b424599f2da4a120f2295fe96fc2e8a574a4aa083","bytes":392290,"sha":"cded47cdd0fd7a2dfd7590aee7c5e1a5576be7096222f5615de73feca3dff415","fnv":"3cf5de86"},"index-03":{"key":"57ca16cfef28cb0b49f82089c4ee3601091ba2fe82c9b9e4870addd0f1153645","bytes":383837,"sha":"404ee84f1cd2452f92615fab85d0799ba5968c3fe36e582a99a7bcebc883226f","fnv":"668d4968"},"index-04":{"key":"ac33c91cb3375b83c4ae9288169da28e13f8d4e391bcc4c6bce1c2096f34c68b","bytes":56669,"sha":"808a98b0c32e77f87986766c1c09e30a9647c521d23557d27cf02726cb907010","fnv":"2c1989af"},"index-05":{"key":"e72a9122ea446107de4627bb1b4ed8a9342d8974c4b2c67a5fae370e216aa537","bytes":382725,"sha":"cf384f07339fac4c1c6369de46a4564044b51e6e01a98ce993c1c0d354dc8b3c","fnv":"f3b64dc3"},"index-06":{"key":"f2df835bbc0a2d795e66aed0288b2c0ba840a019db0609b51b0bafcebde78fab","bytes":268701,"sha":"15ba4b2452ca862e18612396d8fa9f3fe05b352e12e843d5ef33d683ced47bc8","fnv":"7dba5f44"},"index-07":{"key":"dcfe197489ccfe93a7f131560823f2f3da01549cfa0a08a2a3de205d23bbdf0f","bytes":392537,"sha":"c5509f1774406b4c10d8dd3dd69bb654c14e7ab0fd0339cf17e1b0ba400f56b4","fnv":"b2fe65b1"},"index-08":{"key":"901fda320cecd992c676881c7ab9f1b5625f81aa46684a0a1b9d47c2445b9c56","bytes":358448,"sha":"43fa8b53cdaceb97b3101d38aa676a142576a4949ee2c2d07a2a4c9762ca5a93","fnv":"bb57d375"},"index-09":{"key":"8004ceffb5c58d711ce47d1d0368831c00fd7dd3f905102bf3da8a30d4cbe08f","bytes":372699,"sha":"d343b070fce1876fa0a88043cbd0d574c7b203e6affef4cc67768c477f82531b","fnv":"5fc6deca"},"index-10":{"key":"50c4a571fa2dc7c75eea87e7b684e04981d93ca9d544eddf326b796329e3dde2","bytes":388401,"sha":"26be39c5119c9053d338248dc0c76daf266cecb04bda8994958ff1bee1bb91f2","fnv":"d240badb"},"index-11":{"key":"35557f77df9b9e56eeae4e3d8c832207c9db051121332cb537c9dcf4ba584976","bytes":389573,"sha":"dc74dc2ab2c77b46c9ee79cdae0f17d415e2dff0027be69c4cbde6721495a807","fnv":"d2202991"},"index-12":{"key":"1f272f8960bcc42008516f70a89cf3fdab97f13b44b8171724c4da8b2ab04e04","bytes":92491,"sha":"dfd404e6835d1fda3baa1e38e8ef44930d6d020ebaa6dd0fcfb4e2cf07b72b1c","fnv":"3fcbad2f"},"index-13":{"key":"cae80f6112bc9f51b3504e1a61a6668b910d40911da28ff51e72051dce836827","bytes":356379,"sha":"0704868b655f41e69bcfe66220dac646018fa0f6cd2ea9dece7a9d81a0020c4e","fnv":"6e781faf"},"index-14":{"key":"0a568f6056b7ad3a11f77b0c895d5ca3ae5289f5329e7767f86d6b51c64457eb","bytes":231261,"sha":"d6a6010c926cbc549e8925da27a4011a83163ad2c86a57f9eeda4a470bcce165","fnv":"13ceb79d"},"index-15":{"key":"f2938427cadf535d84bf65e3489dc3ea03352406f5b47ccef8c37f73ee7b93b9","bytes":225599,"sha":"40efde959069a956675be9f286a68769bff06a3cddea195490ddb579d5d6fba8","fnv":"d839cee5"},"index-16":{"key":"d79e0571607d52aa2b156409068aa520214e15f578d45e96a7658fe3a84eac28","bytes":85803,"sha":"8cb83a708424f32470bb6c02b4d0da7df437820d51af88ba67c2c3bc4b9c18d7","fnv":"6c6a0240"},"index-17":{"key":"154b536219c8ac6f4fd6e5cd99c7434bfd2075e8fb9487bd005718712a7ce5c6","bytes":41232,"sha":"7769f6ba96276e88cd222a20dbf42db846de18b6d6cda9672a8deb006ca33274","fnv":"1edc03dd"},"index-18":{"key":"aafcbeee44185e85a45849a2b4217688ceadd68acd60908c3c741717b208ef31","bytes":12933,"sha":"ebb38ec7d7242dc542bddfec5f8940913d263cb39761893c083ec1478a945a61","fnv":"a3edbb65"},"main-worker":{"key":"8d448c38af9bdecb4888658303a8f5d3bffa05926c7b239c2ba182b8eda0b0c0","bytes":212143,"sha":"62db3fc3f0e2e4cc4a20299fd29f94bf9385b5d934e9bca26f11e0a635431c0f","fnv":"64cc943d"},"opening-start":{"key":"2f9f4d7af22df5a46bc076743025d9922ca4462a050347ce6aae25c167341858","bytes":153277,"sha":"76aad23158a8700a81cc2e5c05ca3cb9a542292928113db6d5ffcd3491ccd3e2","fnv":"406326c8"}};
-const inflight67=new Map(),callbacks67=new Map();
+const inflight67=new Map(),callbacks67=new Map(),loadedAssets67=new Map(),assetJobs67=new Map();
 const ASSET_DB67='gomoku.v67.immutable.assets.v1',ASSET_STORE67='assets';
 const ASSET_FALLBACK67='gomoku.v67.immutable.assets.fallback.v1';
 let assetDB67=null,assetFallback67=null;
@@ -198,20 +198,24 @@ function parseAsset67(id,text){
  if(row.length!==2||row[0]!==id)throw Error('资源标识不匹配');
  return decodeAsset67(id,row[1]);
 }
-function withNetwork67(fn){
+function withNetwork67(job,fn){
  return new Promise((resolve,reject)=>{
-  networkQueue67.push(()=>{networkActive67++;Promise.resolve().then(fn).then(resolve,reject).finally(()=>{networkActive67--;pumpNetwork67()})});
+  networkQueue67.push({job,run:()=>{networkActive67++;Promise.resolve().then(fn).then(resolve,reject).finally(()=>{networkActive67--;pumpNetwork67()})}});
   pumpNetwork67();
  });
 }
 function pumpNetwork67(){
- while(networkActive67<NETWORK_SLOTS67&&networkQueue67.length)networkQueue67.shift()();
+ while(networkActive67<NETWORK_SLOTS67&&networkQueue67.length){
+  let i=networkQueue67.findIndex(x=>!x.job.background);
+  if(i<0){if(networkActive67)return;i=0}
+  networkQueue67.splice(i,1)[0].run();
+ }
 }
 function assetURL67(id){return new URL(cfg67.assets[id].url,document.baseURI||location.href).href}
-async function fetchAsset67(id,reload=false){
+async function fetchAsset67(id,reload=false,job=null){
  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),60000);
  try{
-  const r=await fetch(assetURL67(id),{cache:reload?'reload':'default',credentials:'same-origin',signal:ctl.signal});
+  const r=await fetch(assetURL67(id),{cache:reload?'reload':'default',credentials:'same-origin',signal:ctl.signal,priority:job?.background?'low':'high'});
   if(!r.ok)throw Error('HTTP '+r.status);
   const v=parseAsset67(id,await r.text());
   if(!await validAsset67(id,v)){const e=Error('资源完整性校验失败');e.integrity=true;throw e}
@@ -235,17 +239,17 @@ function scriptAsset67(id){
   document.head.append(node);
  });
 }
-async function downloadAsset67(id){
+async function downloadAsset67(id,job){
  let why=[];
  // Canonical URLs only. Fetch avoids script MIME/CSP restrictions and parses
  // the exact data wrapper without eval. Classic scripts cover file:// and
  // hosts where connect-src or fetch is unavailable.
  if(/^https?:$/.test(new URL(assetURL67(id)).protocol)&&typeof fetch==='function'){
-  try{return await fetchAsset67(id)}catch(e){
+  try{return await fetchAsset67(id,false,job)}catch(e){
    why.push(e.message||String(e));
    // An old HTTP cache entry must not permanently poison the loader.
    if(e.integrity||/标识不匹配|不是数据文件/.test(e.message||'')){
-    try{return await fetchAsset67(id,true)}catch(x){why.push(x.message||String(x))}
+    try{return await fetchAsset67(id,true,job)}catch(x){why.push(x.message||String(x))}
    }
   }
  }
@@ -256,18 +260,22 @@ async function downloadAsset67(id){
  }catch(e){why.push(e.message||String(e))}
  throw new AssetLoadError67(id,why.join('；'));
 }
-function load67(id){
- if(inflight67.has(id))return inflight67.get(id);
+function load67(id,background=false){
+ if(inflight67.has(id)){
+  const job=assetJobs67.get(id);
+  if(job&&background!==true&&job.background){job.background=false;pumpNetwork67()}
+  return inflight67.get(id);
+ }
  if(!cfg67.assets[id])return Promise.reject(Error('缺少资源：'+id));
+ const job={background:background===true};assetJobs67.set(id,job);
  const q=(async()=>{
   const probe=readAsset67(id);
   const cached=await bounded67(probe,CACHE_WAIT67,null);
   if(cached!==null)return cached;
-  return withNetwork67(async()=>{
-   // A slow storage read may have finished while waiting for a network slot.
+  return withNetwork67(job,async()=>{
    const late=await bounded67(probe,1,null);if(late!==null)return late;
    try{
-    const v=await downloadAsset67(id);
+    const v=await downloadAsset67(id,job);
     saveLater67(id,v);return v;
    }catch(e){
     const recovered=await bounded67(probe,1500,null);
@@ -275,9 +283,9 @@ function load67(id){
     throw e;
    }
   });
- })();
+ })().then(v=>{loadedAssets67.set(id,v);assetJobs67.delete(id);return v});
  inflight67.set(id,q);
- q.catch(()=>{if(inflight67.get(id)===q)inflight67.delete(id)});
+ q.catch(()=>{if(inflight67.get(id)===q){inflight67.delete(id);assetJobs67.delete(id)}});
  return q;
 }
 function text67(id){return load67(id)}
@@ -295,11 +303,45 @@ function requestAssetPersistence67(){
 window.addEventListener('pointerdown',requestAssetPersistence67,{once:true,passive:true});
 window.addEventListener('keydown',requestAssetPersistence67,{once:true});
 async function book67(){
- let parts=await Promise.all(cfg67.book.map(load67)),n=parts.reduce((a,b)=>a+b.length,0),out=new Uint8Array(n),p=0;
+ let parts=await Promise.all(cfg67.book.map(id=>load67(id))),n=parts.reduce((a,b)=>a+b.length,0),out=new Uint8Array(n),p=0;
  for(let b of parts){out.set(b,p);p+=b.length}return out;
 }
-let mainEpoch67=0,continuousLoading67=false,mainReady68=false,opening68=null,assetFailure67=null,mainDownloading67=false,continuousAssetFailed67=false;
+let mainEpoch67=0,continuousLoading67=false,mainReady68=false,opening68=null,assetFailure67=null,mainDownloading67=false,continuousAssetFailed67=false,rootWarming67=false,rootWarmFailed67=false;
 const workerStates67=new WeakMap();
+const prefetchOrder67=['opening-start','main-worker','main-wasm','extra','index-directory',...cfg67.book,
+ ...cfg67.groups.map(g=>g.name),'continuous-worker','mate-normal','mate-low'];
+let prefetchTimer67=null,prefetchRunning67=false,prefetchIdle67=null;
+const prefetchRetry67=new Map();
+function schedulePrefetch67(delay=180){
+ maybeWarmRoot67();
+ if(loadedAssets67.size===Object.keys(cfg67.assets).length||prefetchTimer67!==null||prefetchIdle67!==null||prefetchRunning67)return;
+ prefetchTimer67=setTimeout(()=>{
+  prefetchTimer67=null;
+  if(!ready||busy||assetFailure67||mainDownloading67){schedulePrefetch67(350);return}
+  const run=()=>{prefetchIdle67=null;prefetchStep67()};
+  if(typeof requestIdleCallback==='function'&&!document.hidden)prefetchIdle67=requestIdleCallback(run,{timeout:1200});
+  else run();
+ },delay);
+}
+async function prefetchStep67(){
+ if(prefetchRunning67)return;
+ if(!ready||busy||assetFailure67||mainDownloading67){schedulePrefetch67(350);return}
+ const now=Date.now();
+ const id=prefetchOrder67.find(k=>!inflight67.has(k)&&now>=(prefetchRetry67.get(k)?.at||0));
+ if(!id){if(loadedAssets67.size<Object.keys(cfg67.assets).length)schedulePrefetch67(1000);return}
+ prefetchRunning67=true;
+ try{await load67(id,true);prefetchRetry67.delete(id)}
+ catch(_){const n=(prefetchRetry67.get(id)?.n||0)+1;prefetchRetry67.set(id,{n,at:Date.now()+Math.min(60000,1500*2**Math.min(n,6))})}
+ finally{prefetchRunning67=false;schedulePrefetch67(120)}
+}
+window.addEventListener('online',()=>{prefetchRetry67.clear();schedulePrefetch67(0)});
+function maybeWarmRoot67(){
+ if(rootWarmFailed67||!ready||busy||done||hist.length!==1||worker||mainInitPending63||mainReady68||assetFailure67)return;
+ const groups=groups67({type:'move',history:[112,0]});
+ const ids=['main-worker','main-wasm','extra','index-directory',...cfg67.book,...groups.map(i=>cfg67.groups[i].name)];
+ if(ids.every(id=>loadedAssets67.has(id)))startWorker(false,true);
+}
+
 function unpackOpening68(a){
  if(!Array.isArray(a)||a.length!==5)throw Error('初始数据格式错误');
  let values=Array.from(atob(a[0]),c=>c.charCodeAt(0)),hints=Array.from(atob(a[1]),c=>c.charCodeAt(0));
@@ -325,7 +367,7 @@ async function showOpening68(){
   let d=await getOpening68();
   if(epoch!==mainEpoch67||id!==request||hist.length!==1||busy)return;
   ready=true;mainInitPending63=false;assetFailure67=null;
-  acceptAnalysis(d.root);draw();
+  acceptAnalysis(d.root);draw();schedulePrefetch67(1200);
  }catch(e){
   if(epoch!==mainEpoch67||id!==request||hist.length!==1)return;
   if(isAssetError67(e)){resourceFailure67(e);return}ready=false;mainInitPending63=false;draw();$('toast').textContent=String(e.message||e);
@@ -340,33 +382,45 @@ function groups67(m){
  let out=new Set;for(let i=d;i<=end;i++)for(let g of cfg67.depth[Math.min(113,i)]||[])out.add(g);
  return [...out];
 }
+function installGroups67(active,st,need){
+ for(const i of need){
+  if(st.loaded.has(i))continue;
+  const g=cfg67.groups[i],v=loadedAssets67.get(g.name);
+  if(!v)throw Error('索引尚未加载：'+g.name);
+  const d=v.slice();active.postMessage({type:'index67',first:g.first,last:g.last,data:d},[d.buffer]);st.loaded.add(i);
+ }
+}
+function groupsReady67(st,need){return need.every(i=>st.loaded.has(i)||loadedAssets67.has(cfg67.groups[i].name))}
+function currentMessage67(m){return m.id===undefined||m.id===-1||m.id===request}
 function postMain67(active,m,onSent){
  let st=workerStates67.get(active);
  if(!st){active.postMessage(m);onSent?.();return}
  let need=groups67(m);
- if(!st.running&&!st.queue.length&&need.every(i=>st.loaded.has(i))){active.postMessage(m);onSent?.();return}
+ if(m.type==='book66'){
+  // Optional donor hints must never hold the foreground move queue.
+  const send=()=>{
+   if(worker!==active||!currentMessage67(m)||busy||done||!continuousOn||!continuousReady)return;
+   try{installGroups67(active,st,need);active.postMessage(m)}catch(_){}
+  };
+  if(groupsReady67(st,need))send();
+  else Promise.all(need.filter(i=>!st.loaded.has(i)).map(i=>load67(cfg67.groups[i].name,true))).then(send,()=>{});
+  return;
+ }
+ if(!st.running&&!st.queue.length&&groupsReady67(st,need)){
+  installGroups67(active,st,need);active.postMessage(m);onSent?.();return;
+ }
  st.queue.push({m,need,onSent});
  if(st.running)return;
  st.running=true;
  (async()=>{
   try{
    while(st.queue.length&&worker===active){
-    let {m,need,onSent}=st.queue.shift();if(m.id!==undefined&&m.id!==-1&&m.id!==request)continue;let missing=need.filter(i=>!st.loaded.has(i));
-    let parts;
-    try{parts=await Promise.all(missing.map(i=>load67(cfg67.groups[i].name)))}
-    catch(e){
-     if(worker!==active)return;
-     if(m.id!==undefined&&m.id!==-1&&m.id!==request)continue;
-     if(m.type==='book66'&&isAssetError67(e)){continue} // optional hints, not required proof data
-     throw e;
-    }
+    let {m,need,onSent}=st.queue.shift();if(!currentMessage67(m))continue;
+    try{await Promise.all(need.filter(i=>!st.loaded.has(i)).map(i=>load67(cfg67.groups[i].name)))}
+    catch(e){if(worker!==active)return;if(!currentMessage67(m))continue;throw e}
     if(worker!==active)return;
-    for(let j=0;j<missing.length;j++){
-     let i=missing[j],g=cfg67.groups[i],d=parts[j].slice();
-     active.postMessage({type:'index67',first:g.first,last:g.last,data:d},[d.buffer]);st.loaded.add(i);
-    }
-    if(m.id!==undefined&&m.id!==-1&&m.id!==request)continue;
-    active.postMessage(m);onSent?.();
+    if(!currentMessage67(m))continue;
+    installGroups67(active,st,need);active.postMessage(m);onSent?.();
    }
   }catch(e){st.queue.length=0;if(worker===active){if(isAssetError67(e))resourceFailure67(e);else active.onerror?.({message:String(e.message||e)})}}
   finally{st.running=false}
@@ -473,7 +527,7 @@ function syncContinuous(){
  try{continuousWorker.postMessage({type:'sync',id:request,history:hist.slice(),values:a?.values||null,hints:a?.hints||null,originalValues:a?.initial||a?.values||null,enabled:searchWanted68(),repairOnly:!continuousOn,unresolved:a?.unresolved||[],unproven,mirror:{witnesses:learned62.get(k)||null,lowers:lowerValues62.get(k)||null}})}catch(e){continuousError(String(e))}
 }
 function acceptContinuous(m){
- if(m.durable?.length){mergeDurable64(m.durable);dirty64(!continuousOn&&!m.durableMore)}
+ if(m.durable?.length){mergeDurable64(m.durable);if(!continuousOn&&!m.durableMore)dirtySoon67();else dirty64()}
  if(m.id!==request||busy||done||hist.length===1||hist.length%2!==1)return;
  let k=hist.join(',');touchHistory63(k);let a=valuesKey===k&&values?values.slice():(analysisCache.get(k)?.slice()||Array(225).fill(0)),changed=false;
  let known=learned62.get(k)||Array(225).fill(null),persistChanged64=false;learned62.set(k,known);
@@ -543,7 +597,8 @@ function postMove64(message){
  try{postMain67(worker,message,sent)}catch(e){clearMoveAck64();if(isAssetError67(e))resourceFailure67(e);else retryMove(String(e),false)}
 }
 function sendMove62(id,forceRecovery=false){
- if(!mainReady68){startWorker(forceRecovery);return}
+ if(!mainReady68){if(rootWarming67&&mainInitPending63)return;startWorker(forceRecovery);return}
+ let st=workerStates67.get(worker);if(hist.length===2&&st?.rootSeedPending){st.rootSeedPending=false;postMain67(worker,{type:'analyze',id:-1,history:[112],plan:null})}
  let q={id,history:hist.slice(),plan:plans[hist.length-1]||null,forceRecovery};
  if(!continuousReady){let learned=cachedMate62(q.history);postMove64({type:'move',id,history:q.history,plan:q.plan,learned,forceRecovery:forceRecovery&&!learned});return}
  // A stalled worker must not prevent an actual move indefinitely.
@@ -579,7 +634,7 @@ async function startContinuousWorker(){
    if(continuousWorker!==active)return;lastContinuous63=performance.now();
    if(m.type==='ready'){continuousReady=true;continuousSyncKey='';syncContinuous()}
    else if(m.type==='bounds'){continuousAwaiting63=false;acceptContinuous(m)}
-   else if(m.type==='durable641'){mergeDurable64(m.durable);dirty64(!continuousOn&&m.last)}
+   else if(m.type==='durable641'){mergeDurable64(m.durable);if(!continuousOn&&m.last)dirtySoon67();else dirty64()}
    else if(m.type==='lookup')dispatchMateMove(m.id,m.result);
    else if(m.type==='error')continuousError(m.message);
   };
@@ -612,14 +667,14 @@ continuousButton();
 
 function scheduleAnalysisDraw(){if(!analysisFrame)analysisFrame=requestAnimationFrame(()=>{analysisFrame=0;draw()})}
 function startAnalysis(){
- if(hist.length===1&&!busy&&!done){showOpening68();if(mainReady68)postMain67(worker,{type:'analyze',id:request,history:[112],plan:null});return}
+ if(hist.length===1&&!busy&&!done){showOpening68();if(mainReady68){let st=workerStates67.get(worker);if(st)st.rootSeedPending=false;postMain67(worker,{type:'analyze',id:request,history:[112],plan:null})}return}
  if(!ready||!mainReady68||busy||done||hist.length%2!==1)return;
  if(plans[hist.length]?.kind==="unproven"){let k=hist.join(','),a=analysisCache.get(k);if(a){values=a.slice();valuesKey=k;refreshTarget64(a);draw()}syncContinuous();return;}
  let k=hist.join(',');touchHistory63(k);let saved=analysisCache.get(k);
  if(valuesKey!==k){values=saved?saved.slice():null;valuesKey=saved?k:'';scanChecked=0;scanTotal=225-hist.length}
  refreshTarget64(values);draw();postMain67(worker,{type:'analyze',id:request,history:hist.slice(),plan:plans[hist.length]||null});syncContinuous();
 }
-function draw(){let common=0;while(common<stoneHistory.length&&common<hist.length&&stoneHistory[common]===hist[common])common++;while(stones.childNodes.length>common*2)stones.lastChild.remove();hist.slice(common).forEach((c,j)=>{let i=common+j;let [x,y]=xy(c),black=i%2===0;stones.append(el('circle',{cx:x,cy:y,r:R,fill:black?'#050505':'#fff',stroke:black?'#050505':'#555','stroke-width':black?.5:1}),el('text',{x,y:y+.8,'text-anchor':'middle','dominant-baseline':'middle','font-family':'Georgia,Times New Roman,serif','font-size':i+1>=100?15.5:19,'font-weight':700,fill:black?'#fff':'#171717','pointer-events':'none'},i+1))});stoneHistory=hist.slice();drawPreview();done=victory();drawNumbers();textIf($('played'),hist.length);let i=info[hist.length]||info[hist.length-1],target=i?.target??(i?.bound?hist.length+i.bound:0);if(hist.length%2===0&&!done){let last=info[hist.length-1];target=last?.target??0}if(done===1)target=hist.length;if(done===2||done===3)target=0;textIf($('remaining'),target?Math.max(0,target-hist.length):'—');htmlIf($('target'),target?'第 <strong>'+target+'</strong> 手':'<strong>—</strong>');$('undo').disabled=(!ready&&!busy&&!assetFailure67)||hist.length<=1;$('copy').disabled=!hist.length;$('new').disabled=!ready&&!busy&&!assetFailure67;let msg=assetFailure67?'资源加载失败，点击重试':mainDownloading67?'正在加载棋谱数据…':!ready&&!busy?'正在初始化 WASM…':done===1?'黑方获胜':done===2?'白方获胜':done===3?'和棋':busy?(searchStatus||'黑方思考中…'):hist.length%2===0?'黑方等待引擎恢复…':'轮到白方落子';let detail=i?.kind&&hist.length>1&&!busy&&!done?'<br><span style="color:#777;font-size:12px">'+i.kind+(i.ms!==undefined?' · '+Math.round(i.ms)+' ms':'')+'</span>':'';htmlIf($('state'),'<b>'+msg+'</b>'+detail)}
+function draw(){let common=0;while(common<stoneHistory.length&&common<hist.length&&stoneHistory[common]===hist[common])common++;while(stones.childNodes.length>common*2)stones.lastChild.remove();hist.slice(common).forEach((c,j)=>{let i=common+j;let [x,y]=xy(c),black=i%2===0;stones.append(el('circle',{cx:x,cy:y,r:R,fill:black?'#050505':'#fff',stroke:black?'#050505':'#555','stroke-width':black?.5:1}),el('text',{x,y:y+.8,'text-anchor':'middle','dominant-baseline':'middle','font-family':'Georgia,Times New Roman,serif','font-size':i+1>=100?15.5:19,'font-weight':700,fill:black?'#fff':'#171717','pointer-events':'none'},i+1))});stoneHistory=hist.slice();drawPreview();done=victory();drawNumbers();textIf($('played'),hist.length);let i=info[hist.length]||info[hist.length-1],target=i?.target??(i?.bound?hist.length+i.bound:0);if(hist.length%2===0&&!done){let last=info[hist.length-1];target=last?.target??0}if(done===1)target=hist.length;if(done===2||done===3)target=0;textIf($('remaining'),target?Math.max(0,target-hist.length):'—');htmlIf($('target'),target?'第 <strong>'+target+'</strong> 手':'<strong>—</strong>');$('undo').disabled=(!ready&&!busy&&!assetFailure67)||hist.length<=1;$('copy').disabled=!hist.length;$('new').disabled=!ready&&!busy&&!assetFailure67;let msg=assetFailure67?'资源加载失败，点击重试':mainDownloading67&&!rootWarming67?'正在加载棋谱数据…':!ready&&!busy?'正在初始化 WASM…':done===1?'黑方获胜':done===2?'白方获胜':done===3?'和棋':busy?(searchStatus||'黑方思考中…'):hist.length%2===0?'黑方等待引擎恢复…':'轮到白方落子';let detail=i?.kind&&hist.length>1&&!busy&&!done?'<br><span style="color:#777;font-size:12px">'+i.kind+(i.ms!==undefined?' · '+Math.round(i.ms)+' ms':'')+'</span>':'';htmlIf($('state'),'<b>'+msg+'</b>'+detail)}
 let previewKey=-2;function drawPreview(){let k=!ready||busy||done||hist.length%2!==1||hover<0||hist.includes(hover)?-1:hover;if(k===previewKey)return;previewKey=k;preview.replaceChildren();if(k<0)return;let [x,y]=xy(hover);preview.append(el('circle',{cx:x,cy:y,r:R,fill:'#fff',stroke:'#555','stroke-width':1,'stroke-dasharray':'1.5 2.2'}))}
 // V10 mobile: convert viewport coordinates into the square SVG viewBox.
 function at(e){
@@ -633,7 +688,7 @@ function at(e){
   if(c<0||c>14||r<0||r>14)return -1;
   return r*15+c;
 }
-function play(c){if(!ready||busy||done||hist.length%2!==1||c<0||hist.includes(c))return;pauseContinuous();if(hist.length===1&&continuousOn)$('showNumbers').checked=true;hist.push(c);clearAnalysis();hover=-1;done=victory();if(done){draw();dirty64(true);return}busy=true;moveRetry=0;searchStatus='';$('toast').textContent='';draw();let id=++request;dirty64(true);sendMove62(id)}
+function play(c){if(!ready||busy||done||hist.length%2!==1||c<0||hist.includes(c))return;pauseContinuous();if(hist.length===1&&continuousOn)$('showNumbers').checked=true;hist.push(c);clearAnalysis();hover=-1;done=victory();if(done){draw();dirty64(true);return}busy=true;moveRetry=0;searchStatus='';$('toast').textContent='';draw();let id=++request;dirtySoon67();sendMove62(id)}
 // V10 mobile: one tap = one move; scrolling, dragging and multi-touch do not place stones.
 let tap=null,lastTouch=-Infinity;
 function beginTap(id,e){
@@ -798,7 +853,7 @@ function finishMove(m){
   let q=opening68.first.get(hist[1]);
   if(q&&q.move===m.move&&q.bound===m.bound&&JSON.stringify(q.plan)===JSON.stringify(m.plan))acceptAnalysis(unpackOpening68(q.snap));
  }
- draw();dirty64(true);startAnalysis();
+ draw();dirtySoon67();startAnalysis();schedulePrefetch67();
 }
 function retryMove(message,forceRecovery=true){
  if(!busy||done||hist.length%2!==0)return;clearMoveAck64();pendingMateMove=null;clearTimeout(lookupTimer63);lookupTimer63=null;
@@ -816,14 +871,14 @@ function retryMove(message,forceRecovery=true){
 }
 let idleWorkerRetries63=0,mainInitPending63=false,mainInitStart63=0;
 setInterval(()=>{
- if(document.hidden||mainDownloading67||!mainInitPending63||ready||performance.now()-mainInitStart63<30000)return;
- mainInitPending63=false;if(busy){retryMove('原引擎初始化响应超时',false);return}
+ if(document.hidden||mainDownloading67||!mainInitPending63||mainReady68||performance.now()-mainInitStart63<30000)return;
+ mainInitPending63=false;if(rootWarming67&&!busy&&hist.length===1){rootWarming67=false;rootWarmFailed67=true;++mainEpoch67;if(worker)worker.terminate();worker=null;ready=true;draw();return}rootWarming67=false;if(busy){retryMove('原引擎初始化响应超时',false);return}
  if(idleWorkerRetries63++===0){lowMemory63=true;releaseContinuous64();startWorker();return}
  if(worker)worker.terminate();$('toast').textContent='原引擎初始化超时';draw();
 },3000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mainInitPending63)mainInitStart63=performance.now()});
 function resourceFailure67(e){
- ++mainEpoch67;clearMoveAck64();mainDownloading67=false;mainInitPending63=false;mainReady68=false;
+ ++mainEpoch67;clearMoveAck64();rootWarming67=false;mainDownloading67=false;mainInitPending63=false;mainReady68=false;
  pauseContinuous();if(worker)worker.terminate();worker=null;ready=false;
  pendingMateMove=null;clearTimeout(lookupTimer63);lookupTimer63=null;
  assetFailure67=String(e.message||e);searchStatus='';draw();
@@ -838,17 +893,17 @@ window.addEventListener('online',()=>{retryResources67();continuousAssetFailed67
 function releaseContinuous64(){
  dirty64(true);if(continuousWorker)continuousWorker.terminate();continuousWorker=null;continuousReady=false;continuousSyncKey='';continuousStatus=null;continuousAwaiting63=false;
 }
-async function startWorker(resumeMove=false){
+async function startWorker(resumeMove=false,warmRoot=false){
  const epoch=++mainEpoch67;
- assetFailure67=null;mainDownloading67=false;mainReady68=false;
- if(hist.length===1&&!busy){
+ assetFailure67=null;mainDownloading67=false;mainReady68=false;rootWarming67=warmRoot;
+ if(hist.length===1&&!busy&&!warmRoot){
   clearMoveAck64();pauseContinuous();if(worker)worker.terminate();worker=null;
   mainInitPending63=false;ready=false;draw();showOpening68();return;
  }
  clearMoveAck64();if(lowMemory63&&continuousWorker)releaseContinuous64();
- mainDownloading67=true;mainInitPending63=true;mainInitStart63=performance.now();pauseContinuous();if(worker)worker.terminate();worker=null;continuousSyncKey='';ready=false;clearAnalysis();let saved64=analysisCache.get(hist.join(','));if(saved64){values=saved64.slice();valuesKey=hist.join(',');refreshTarget64(values)}draw();
+ mainDownloading67=true;mainInitPending63=true;mainInitStart63=performance.now();pauseContinuous();if(worker)worker.terminate();worker=null;continuousSyncKey='';if(!warmRoot){ready=false;clearAnalysis();let saved64=analysisCache.get(hist.join(','));if(saved64){values=saved64.slice();valuesKey=hist.join(',');refreshTarget64(values)}}draw();
  try{
- let initialGroups=groups67({type:hist.length%2===0?'move':'analyze',history:hist});
+ let initialGroups=warmRoot?groups67({type:'move',history:[112,0]}):groups67({type:hist.length%2===0?'move':'analyze',history:hist});
  let [source,b,w,e,x,initialParts]=await Promise.all([text67('main-worker'),book67(),load67('main-wasm'),load67('extra'),load67('index-directory'),Promise.all(initialGroups.map(i=>load67(cfg67.groups[i].name)))]);
  if(epoch!==mainEpoch67)return;
  mainDownloading67=false;mainInitStart63=performance.now();
@@ -861,11 +916,11 @@ async function startWorker(resumeMove=false){
    let st=workerStates67.get(activeWorker);
    for(let j=0;j<initialGroups.length;j++){let i=initialGroups[j],g=cfg67.groups[i],d=initialParts[j].slice();activeWorker.postMessage({type:'index67',first:g.first,last:g.last,data:d},[d.buffer]);st.loaded.add(i)}
    initialParts.length=0;
-   mainInitPending63=false;mainReady68=true;ready=true;draw();
-   // Recreate the original root's native seed before the first actual move.
-   if(busy&&hist.length===2)postMain67(activeWorker,{type:'analyze',id:-1,history:[112],plan:null});
+   mainInitPending63=false;rootWarming67=false;mainReady68=true;ready=true;draw();schedulePrefetch67();
+   // Prewarm only initialization; preserve the original root seed on first move.
+   if(warmRoot||busy&&hist.length===2)st.rootSeedPending=true;
    if(busy&&!done&&hist.length%2===0)sendMove62(request,!!resumeMove);
-   else startAnalysis();
+   else if(!warmRoot||hist.length!==1)startAnalysis();
  }
  else if(m.type==='moveStarted'){if(m.id===request)clearMoveAck64()}
  else if(m.type==='move'){finishMove(m)}
@@ -882,12 +937,14 @@ async function startWorker(resumeMove=false){
  if(!ready){mainInitPending63=false;mainReady68=false;}
  if(m.id!==undefined&&m.id!==request)return;
  if(m.scope==='analyze'){if(m.id===request&&!busy&&!done){$('toast').textContent='盘面分析异常：'+m.message;syncContinuous()}return}
+ if(warmRoot&&!busy&&hist.length===1){rootWarmFailed67=true;mainInitPending63=false;rootWarming67=false;mainReady68=false;activeWorker.terminate();worker=null;ready=true;draw();return}
  if(busy){retryMove(m.message);return}
  if(idleWorkerRetries63++===0){lowMemory63=true;releaseContinuous64();startWorker();return}ready=false;$('toast').textContent=m.message;draw();
  }
  };
  const failOriginal641=e=>{
- if(worker!==activeWorker)return;mainInitPending63=false;mainReady68=false;
+ if(worker!==activeWorker)return;mainInitPending63=false;mainReady68=false;rootWarming67=false;
+ if(warmRoot&&!busy&&hist.length===1){rootWarmFailed67=true;activeWorker.terminate();worker=null;ready=true;draw();return}
  if(busy){retryMove(e.message);return}
  if(idleWorkerRetries63++===0){lowMemory63=true;releaseContinuous64();startWorker();return}ready=false;activeWorker.terminate();$('state').textContent='WASM 工作线程错误';$('toast').textContent=e.message||'工作线程消息错误';
  };
@@ -896,7 +953,7 @@ async function startWorker(resumeMove=false){
  // Copy the small shared assets so overlapping restart loads cannot detach another request.
  w=w.slice();e=e.slice();x=x.slice();
  worker.postMessage({type:'init',book:b,wasm:w,extra:e,index:x,lowMemory:lowMemory63},[b.buffer,w.buffer,e.buffer,x.buffer]);
- }catch(e){if(epoch!==mainEpoch67)return;mainDownloading67=false;mainInitPending63=false;mainReady68=false;if(isAssetError67(e)){resourceFailure67(e);return}if(busy){retryMove(String(e));return}$('state').textContent='引擎初始化失败';$('toast').textContent=String(e)}
+ }catch(e){if(epoch!==mainEpoch67)return;rootWarming67=false;mainDownloading67=false;mainInitPending63=false;mainReady68=false;if(warmRoot&&!busy&&hist.length===1){rootWarmFailed67=true;if(worker)worker.terminate();worker=null;ready=true;draw();return}if(isAssetError67(e)){resourceFailure67(e);return}if(busy){retryMove(String(e));return}$('state').textContent='引擎初始化失败';$('toast').textContent=String(e)}
 }
 // No speculative device-wide memory reading: use Chrome's optional JS
 // heap ratio only when available, and require sustained high pressure.
@@ -1073,6 +1130,19 @@ function flush64(){
   }catch(_){}
  }
  storageStatus64='unavailable';storageRetryAt64=Date.now()+30000;try{let t=$('toast');if(t&&!t.textContent)t.textContent='浏览器暂不允许保存棋局；本次会话仍可正常使用'}catch(_){}return false
+}
+function dirtySoon67(){
+ if(storageRestoring64)return;
+ packedHistories64.delete(hist.join(','));storageDirty64=true;
+ // Coalesce white/black turn writes; pagehide/visibilitychange still flush.
+ if(storageTimer64!==null)clearTimeout(storageTimer64);
+ if(storageIdle64!==null&&typeof cancelIdleCallback==='function')cancelIdleCallback(storageIdle64);
+ storageIdle64=null;
+ storageTimer64=setTimeout(()=>{
+  storageTimer64=null;
+  const run=()=>{storageIdle64=null;if(busy&&!assetFailure67){dirtySoon67();return}flush64()};
+  if(typeof requestIdleCallback==='function'&&!document.hidden)storageIdle64=requestIdleCallback(run,{timeout:1000});else run();
+ },120);
 }
 function dirty64(immediate=false){
  if(storageRestoring64)return;packedHistories64.delete(hist.join(','));storageDirty64=true;
