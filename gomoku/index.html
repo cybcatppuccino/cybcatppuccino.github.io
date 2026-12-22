@@ -1,0 +1,919 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>五子棋</title><style>
+:root{color-scheme:light;--ink:#171717;--muted:#737373;--line:#d8d8d8}*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font-family:system-ui,-apple-system,"Microsoft YaHei",sans-serif}main{max-width:1260px;margin:auto;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) 244px;align-items:center;gap:34px;padding:28px 34px}#board{width:100%;max-height:calc(100dvh - 56px);display:block;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;outline:none;user-select:none;-webkit-user-select:none}#board:focus-visible{outline:1px dashed #888;outline-offset:4px}.panel{align-self:center;padding:10px 0}table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}td{border-bottom:1px solid var(--line);padding:15px 0;white-space:nowrap}td:first-child{color:#555}td:last-child{text-align:right}strong{font-size:23px;font-weight:600;letter-spacing:-.5px}#state{font-size:14px;line-height:1.6;margin:19px 0 14px;min-height:45px}#state b{font-weight:600}.buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}button{background:#fff;border:1px solid #aaa;border-radius:3px;padding:10px 8px;font:inherit;font-size:14px;color:#222;cursor:pointer;transition:background .12s}button:hover:not(:disabled){background:#f0f0f0}button:disabled{opacity:.35;cursor:default}button:last-child{grid-column:1/-1}#toast{min-height:18px;margin-top:8px;font-size:12px;color:#555}@media(prefers-reduced-motion:reduce){button{transition:none}}
+#numbers text{font-family:system-ui,-apple-system,"Microsoft YaHei",sans-serif;font-size:13px;font-weight:750;font-variant-numeric:tabular-nums;paint-order:stroke fill;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}#numberLegend{font-size:11px;line-height:1.55;color:#666;margin:0 0 12px}#numberLegend .scale{display:flex;align-items:center;gap:6px;margin-bottom:3px}#numberLegend .bar{height:5px;width:64px;border-radius:4px;background:linear-gradient(90deg,#b42318,#946300,#187348)}#scanStatus{font-variant-numeric:tabular-nums;color:#777}
+#numberToggle{display:flex;align-items:center;gap:8px;font-size:13px;color:#333;cursor:pointer;margin:0 0 12px;user-select:none}#numberToggle input{width:15px;height:15px;margin:0;accent-color:#333;cursor:pointer}
+
+/* V10: keep the square board intact and reflow the controls by viewport shape. */
+main{
+  --page-pad:clamp(12px,2.2vw,28px);
+  width:100%;max-width:1260px;min-height:100vh;min-height:100dvh;
+  padding:var(--page-pad);display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(200px,244px);
+  gap:clamp(16px,2.5vw,32px);align-items:center;
+}
+#board{
+  width:100%;width:min(100%,calc(100dvh - 2 * var(--page-pad)));
+  height:auto;aspect-ratio:1/1;max-height:none;min-width:0;
+  justify-self:center;align-self:center;
+}
+.panel{width:100%;min-width:0;padding:8px 0;align-self:center}
+#state,#toast{overflow-wrap:anywhere}
+.buttons{grid-template-columns:repeat(2,minmax(0,1fr))}
+button{min-width:0;min-height:44px}
+#numberToggle{min-height:40px;margin-bottom:8px}
+#numberToggle input{width:18px;height:18px;flex:none}
+#stones text{font-weight:700;font-variant-numeric:tabular-nums}
+#numbers text{font-size:12px;stroke-width:2.8px}
+@media (orientation:portrait), (max-width:560px){
+  main{
+    --page-pad:clamp(6px,1.8vw,16px);
+    max-width:860px;min-height:100vh;min-height:100dvh;
+    grid-template-columns:minmax(0,1fr);
+    align-content:start;align-items:start;gap:8px;
+    padding:var(--page-pad) var(--page-pad) max(16px,env(safe-area-inset-bottom));
+  }
+  #board{width:100%;max-width:820px;max-height:none}
+  .panel{max-width:560px;justify-self:center;padding:0 8px 4px}
+  table{font-size:13px;border-bottom:1px solid var(--line)}
+  table tbody{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  table tr{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 2px 9px;min-width:0}
+  table tr+tr{border-left:1px solid var(--line)}
+  table td{display:block;padding:2px 0;border:0;text-align:center}
+  table td:last-child{text-align:center}
+  strong{font-size:21px}
+  #state{margin:10px 0 4px;min-height:0}
+  #numberToggle{min-height:40px;margin:0 0 6px}
+  .buttons{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  button{padding:9px 4px;font-size:14px}
+  button:last-child{grid-column:auto}
+  #toast{margin-top:5px;min-height:16px}
+}
+@media (orientation:landscape) and (min-width:561px) and (max-height:550px){
+  main{--page-pad:8px;grid-template-columns:minmax(0,1fr) minmax(190px,224px);gap:12px}
+  .panel{padding:0}
+  table{font-size:13px}
+  td{padding:6px 0}
+  strong{font-size:20px}
+  #state{font-size:13px;margin:8px 0 2px;min-height:0}
+  #numberToggle{min-height:36px;margin-bottom:5px}
+  .buttons{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  button{padding:6px 3px;font-size:12px;min-height:40px}
+  button:last-child{grid-column:auto}
+  #toast{margin-top:4px;min-height:16px}
+}
+
+#numberControls62{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 8px}#numberControls62 #numberToggle{margin:0;flex:1;white-space:nowrap}#continuousSearch{min-height:34px;padding:5px 7px;font-size:12px;white-space:nowrap;flex:none}#continuousSearch[aria-pressed="true"]{background:#333;color:#fff;border-color:#333}
+
+#continuousSearch{white-space:pre-line;line-height:1.2}
+</style></head><body><main><svg id="board" viewBox="0 0 640 640" role="application" tabindex="0" aria-label="十五乘十五五子棋棋盘，白棋落子。方向键选择，回车落子。"><rect id="boardHitArea" x="0" y="0" width="640" height="640" fill="transparent" pointer-events="all" aria-hidden="true"/><g id="grid"></g><g id="stones"></g><g id="preview" pointer-events="none"></g><g id="numbers" pointer-events="none" aria-hidden="true"></g></svg><aside class="panel"><table aria-label="步数信息"><tr><td>已走手数</td><td><strong id="played">1</strong> 手</td></tr><tr><td>最多剩余</td><td><strong id="remaining">32</strong> 手</td></tr><tr><td>黑方必胜</td><td id="target">第 <strong>33</strong> 手</td></tr></table><div id="state" role="status" aria-live="polite">正在初始化 WASM…</div><div id="numberControls62"><label id="numberToggle" title="显示当前已证明的最短获胜上界"><input type="checkbox" id="showNumbers">显示步数上界</label><button id="continuousSearch" type="button" aria-pressed="false" title="持续搜索已关闭">持续搜索</button></div><div class="buttons"><button id="new">新局</button><button id="undo">悔棋</button><button id="copy">复制棋谱</button></div><div id="toast" role="status"></div></aside></main>
+
+
+
+<script>
+'use strict';
+
+// V67: classic-script transport works on static hosting and file:// without fetch/CORS.
+// Every data slice is decoded once per request and never inserted as a DOM text node.
+const cfg67={"assets":{"book-00":{"url":"data/book-00.js","encoding":"b85","length":400000},"book-01":{"url":"data/book-01.js","encoding":"b85","length":400000},"book-02":{"url":"data/book-02.js","encoding":"b85","length":400000},"book-03":{"url":"data/book-03.js","encoding":"b85","length":400000},"book-04":{"url":"data/book-04.js","encoding":"b85","length":400000},"book-05":{"url":"data/book-05.js","encoding":"b85","length":400000},"book-06":{"url":"data/book-06.js","encoding":"b85","length":400000},"book-07":{"url":"data/book-07.js","encoding":"b85","length":400000},"book-08":{"url":"data/book-08.js","encoding":"b85","length":400000},"book-09":{"url":"data/book-09.js","encoding":"b85","length":400000},"book-10":{"url":"data/book-10.js","encoding":"b85","length":400000},"book-11":{"url":"data/book-11.js","encoding":"b85","length":400000},"book-12":{"url":"data/book-12.js","encoding":"b85","length":160656},"extra":{"url":"data/extra.js","encoding":"b85","length":159808},"main-wasm":{"url":"data/main-wasm.js","encoding":"b64"},"mate-normal":{"url":"data/mate-normal.js","encoding":"b64"},"mate-low":{"url":"data/mate-low.js","encoding":"b64"},"continuous-worker":{"url":"data/continuous-worker.js","encoding":"text"},"index-directory":{"url":"data/index-directory.js","encoding":"b85","length":8050},"index-00":{"url":"data/index-00.js","encoding":"b85","length":64934},"index-01":{"url":"data/index-01.js","encoding":"b85","length":242502},"index-02":{"url":"data/index-02.js","encoding":"b85","length":392290},"index-03":{"url":"data/index-03.js","encoding":"b85","length":383837},"index-04":{"url":"data/index-04.js","encoding":"b85","length":56669},"index-05":{"url":"data/index-05.js","encoding":"b85","length":382725},"index-06":{"url":"data/index-06.js","encoding":"b85","length":268701},"index-07":{"url":"data/index-07.js","encoding":"b85","length":392537},"index-08":{"url":"data/index-08.js","encoding":"b85","length":358448},"index-09":{"url":"data/index-09.js","encoding":"b85","length":372699},"index-10":{"url":"data/index-10.js","encoding":"b85","length":388401},"index-11":{"url":"data/index-11.js","encoding":"b85","length":389573},"index-12":{"url":"data/index-12.js","encoding":"b85","length":92491},"index-13":{"url":"data/index-13.js","encoding":"b85","length":356379},"index-14":{"url":"data/index-14.js","encoding":"b85","length":231261},"index-15":{"url":"data/index-15.js","encoding":"b85","length":225599},"index-16":{"url":"data/index-16.js","encoding":"b85","length":85803},"index-17":{"url":"data/index-17.js","encoding":"b85","length":41232},"index-18":{"url":"data/index-18.js","encoding":"b85","length":12933},"main-worker":{"url":"data/main-worker.js","encoding":"text"},"opening-start":{"url":"data/opening-start.js","encoding":"text"}},"book":["book-00","book-01","book-02","book-03","book-04","book-05","book-06","book-07","book-08","book-09","book-10","book-11","book-12"],"groups":[{"name":"index-00","first":0,"last":0},{"name":"index-01","first":1,"last":4},{"name":"index-02","first":5,"last":29},{"name":"index-03","first":30,"last":48},{"name":"index-04","first":49,"last":52},{"name":"index-05","first":53,"last":97},{"name":"index-06","first":98,"last":121},{"name":"index-07","first":122,"last":168},{"name":"index-08","first":169,"last":203},{"name":"index-09","first":204,"last":233},{"name":"index-10","first":234,"last":262},{"name":"index-11","first":263,"last":289},{"name":"index-12","first":290,"last":292},{"name":"index-13","first":293,"last":317},{"name":"index-14","first":318,"last":331},{"name":"index-15","first":332,"last":342},{"name":"index-16","first":343,"last":346},{"name":"index-17","first":347,"last":348},{"name":"index-18","first":349,"last":349}],"depth":{"1":[0],"2":[0],"3":[0,1],"4":[1,2,3,4],"5":[4,5,6],"6":[6,7,8],"7":[8,9,10],"8":[10,11,12],"9":[12,13],"10":[13,14],"11":[14,15],"12":[15,16],"13":[16,17],"14":[17,18],"15":[18],"16":[18],"17":[18],"18":[18],"19":[18],"20":[18],"21":[18],"22":[18],"23":[18],"24":[18],"25":[18],"26":[18],"27":[18],"28":[18],"29":[18],"30":[18],"31":[18],"32":[18],"33":[18],"34":[18],"35":[18],"36":[18],"37":[18],"38":[18],"39":[18],"40":[18],"41":[18],"42":[18],"43":[18],"44":[18],"45":[18],"46":[18],"47":[18],"48":[18],"49":[18],"50":[18],"51":[18],"52":[18],"53":[18],"54":[18],"55":[18],"56":[18],"57":[18],"58":[18],"59":[18],"60":[18],"61":[18],"62":[18],"63":[18],"64":[18],"65":[18],"66":[18],"67":[18],"68":[18],"69":[18],"70":[18],"71":[18],"72":[18],"73":[18],"74":[18],"75":[18],"76":[18],"77":[18],"78":[18],"79":[18],"80":[18],"81":[18],"82":[18],"83":[18],"84":[18],"85":[18],"86":[18],"87":[18],"88":[18],"89":[18],"90":[18],"91":[18],"92":[18],"93":[18],"94":[18],"95":[18],"96":[18],"97":[18],"98":[18],"99":[18],"100":[18],"101":[18],"102":[18],"103":[18],"104":[18],"105":[18],"106":[18],"107":[18],"108":[18],"109":[18],"110":[18],"111":[18],"112":[18],"113":[18]}};
+const inflight67=new Map(),callbacks67=new Map(),textCache67=new Map();
+globalThis.__v67asset=(id,payload)=>{const cb=callbacks67.get(id);if(cb)cb(payload)};
+function load67(id){
+ if(inflight67.has(id))return inflight67.get(id);
+ const a=cfg67.assets[id];if(!a)return Promise.reject(Error('缺少资源：'+id));
+ const promise=new Promise((resolve,reject)=>{
+  let node=document.createElement('script'),payload,received=false;
+  function clean(){clearTimeout(timer);callbacks67.delete(id);node.remove()}
+  function fail(){clean();reject(Error('资源加载失败：'+a.url))}
+  callbacks67.set(id,x=>{payload=x;received=true});
+  node.async=true;node.src=a.url;
+  node.onload=()=>{clean();if(!received){reject(Error('资源内容无效：'+a.url));return}
+   try{if(a.encoding==='b85')resolve(decode85(payload).subarray(0,a.length));
+    else if(a.encoding==='b64'){let t=atob(payload),b=new Uint8Array(t.length);for(let i=0;i<t.length;i++)b[i]=t.charCodeAt(i);resolve(b)}
+    else resolve(payload);
+   }catch(e){reject(e)}
+  };
+  node.onerror=fail;
+  const timer=setTimeout(fail,25000);
+  document.head.append(node);
+ });
+ inflight67.set(id,promise);
+ promise.then(()=>inflight67.delete(id),()=>inflight67.delete(id));
+ return promise;
+}
+function text67(id){
+ if(!textCache67.has(id)){let q=load67(id);textCache67.set(id,q);q.catch(()=>textCache67.delete(id))}
+ return textCache67.get(id);
+}
+async function book67(){
+ let parts=await Promise.all(cfg67.book.map(load67)),n=parts.reduce((a,b)=>a+b.length,0),out=new Uint8Array(n),p=0;
+ for(let b of parts){out.set(b,p);p+=b.length}return out;
+}
+let mainEpoch67=0,continuousLoading67=false,mainReady68=false,opening68=null;
+const workerStates67=new WeakMap();
+function unpackOpening68(a){
+ if(!Array.isArray(a)||a.length!==5)throw Error('初始数据格式错误');
+ let values=Array.from(atob(a[0]),c=>c.charCodeAt(0)),hints=Array.from(atob(a[1]),c=>c.charCodeAt(0));
+ if(values.length!==225||hints.length!==225)throw Error('初始数据长度错误');
+ return {values,hints,target:a[2],checked:a[3],total:a[4]};
+}
+async function getOpening68(){
+ if(opening68)return opening68;
+ let d=JSON.parse(await text67('opening-start'));
+ if(d.v!==1||d.first.length!==224)throw Error('初始数据版本错误');
+ let root=unpackOpening68(d.root);
+ if(root.checked!==224||root.total!==224||root.target!==33||root.values[112]!==0)throw Error('初始上界数据错误');
+ let first=new Map;
+ for(let [c,m,b,plan,snap] of d.first){
+  if(!Number.isInteger(c)||c<0||c>=225||c===112||first.has(c)||!Number.isInteger(m)||m<0||m>=225||m===c||m===112||b+2!==root.values[c])throw Error('初始应手数据错误');
+  first.set(c,{move:m,bound:b,plan,snap});
+ }
+ opening68={root,first};return opening68;
+}
+async function showOpening68(){
+ let epoch=mainEpoch67,id=request;
+ try{
+  let d=await getOpening68();
+  if(epoch!==mainEpoch67||id!==request||hist.length!==1||busy)return;
+  ready=true;mainInitPending63=false;
+  acceptAnalysis(d.root);draw();
+ }catch(e){
+  if(epoch!==mainEpoch67||id!==request||hist.length!==1)return;
+  ready=false;mainInitPending63=false;draw();$('toast').textContent=String(e.message||e);
+ }
+}
+function groups67(m){
+ if(!m.history)return [];
+ let d=Math.ceil(m.history.length/2),end=d;
+ if(m.type==='move')end=d+1; // choose, then seed the resulting white-to-move board
+ else if(m.type==='book66')end=d+2; // root and two registered continuation levels
+ else if(m.type!=='analyze')return [];
+ let out=new Set;for(let i=d;i<=end;i++)for(let g of cfg67.depth[Math.min(113,i)]||[])out.add(g);
+ return [...out];
+}
+function postMain67(active,m){
+ let st=workerStates67.get(active);
+ if(!st){active.postMessage(m);return}
+ let need=groups67(m);
+ if(!st.running&&!st.queue.length&&need.every(i=>st.loaded.has(i))){active.postMessage(m);return}
+ st.queue.push({m,need});
+ if(st.running)return;
+ st.running=true;
+ (async()=>{
+  try{
+   while(st.queue.length&&worker===active){
+    let {m,need}=st.queue.shift(),missing=need.filter(i=>!st.loaded.has(i));
+    let parts=await Promise.all(missing.map(i=>load67(cfg67.groups[i].name)));
+    if(worker!==active)return;
+    for(let j=0;j<missing.length;j++){
+     let i=missing[j],g=cfg67.groups[i],d=parts[j].slice();
+     active.postMessage({type:'index67',first:g.first,last:g.last,data:d},[d.buffer]);st.loaded.add(i);
+    }
+    active.postMessage(m);
+   }
+  }catch(e){st.queue.length=0;if(worker===active)active.onerror?.({message:String(e.message||e)})}
+  finally{st.running=false}
+ })();
+}
+const $=id=>document.getElementById(id),svg=$('board'),grid=$('grid'),stones=$('stones'),preview=$('preview'),numbers=$('numbers'),NS='http://www.w3.org/2000/svg',P=46,D=548/14,R=16.7;let hist=[112],plans={1:null},info={1:{bound:32,kind:'开局'}},ready=false,busy=false,done=0,hover=-1,keyboard=113,request=0,worker,values=null,scanChecked=0,scanTotal=0;const analysisCache=new Map;let searchStatus="",moveRetry=0;
+function el(tag,attrs={},text){let e=document.createElementNS(NS,tag);for(let [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(text!==undefined)e.textContent=text;return e}const xy=c=>[P+c%15*D,P+(c/15|0)*D],label=c=>String.fromCharCode(65+c%15)+(15-(c/15|0));for(let i=0;i<15;i++){let p=P+i*D;grid.append(el('line',{x1:p,y1:P,x2:p,y2:594,stroke:'#333','stroke-width':.9}),el('line',{x1:P,y1:p,x2:594,y2:p,stroke:'#333','stroke-width':.9}));for(let y of [23,623])grid.append(el('text',{x:p,y,'text-anchor':'middle','dominant-baseline':'middle','font-family':'Georgia,Times New Roman,serif','font-size':16},String.fromCharCode(65+i)));for(let x of [19,621])grid.append(el('text',{x,y:p,'text-anchor':'middle','dominant-baseline':'middle','font-family':'Georgia,Times New Roman,serif','font-size':16},15-i))}for(let c of [48,56,112,168,176]){let [x,y]=xy(c);grid.append(el('circle',{cx:x,cy:y,r:2.5,fill:'#111'}))}
+function victory(){if(!hist.length)return 0;let p=hist.at(-1),r=p/15|0,c=p%15,side=(hist.length-1)%2,b=new Int8Array(225).fill(-1);hist.forEach((v,i)=>b[v]=i%2);for(let [dy,dx] of [[0,1],[1,0],[1,1],[1,-1]]){let n=1;for(let s of [-1,1])for(let k=1;k<15;k++){let y=r+k*dy*s,x=c+k*dx*s;if(y<0||y>=15||x<0||x>=15||b[y*15+x]!==side)break;n++}if(n>=5)return side+1}return hist.length===225?3:0}
+function numberColor(t){let h=120*t,l= t<.5?35-8*t:31+4*(t-.5);return `hsl(${h} 76% ${l}%)`}
+// V27: persistent SVG elements; one atomic update per animation frame.
+const numberNodes=Array(225).fill(null),exactBoxes62=Array(225).fill(null),exactValues62=new Map,reducedValues62=new Map,lowerValues62=new Map;let valuesKey='',analysisFrame=0,stoneHistory=[];
+function attrIf(e,k,v){v=String(v);if(e.getAttribute(k)!==v)e.setAttribute(k,v)}
+function textIf(e,v){v=String(v);if(e.textContent!==v)e.textContent=v}
+function htmlIf(e,v){if(e.innerHTML!==v)e.innerHTML=v}
+function drawNumbers(){
+ const visible=$("showNumbers").checked&&ready&&!busy&&!done&&hist.length%2===1&&values&&valuesKey===hist.join(',');
+ if(!visible){attrIf(numbers,'display','none');return}
+ let valid=values.filter(x=>x>0),lo=Math.min(...valid),hi=Math.max(...valid),occupied=new Set(hist),exact=exactValues62.get(valuesKey),reduced=reducedValues62.get(valuesKey);
+ for(let c=0;c<225;c++){
+   let n=values[c],e=numberNodes[c],box=exactBoxes62[c];
+   if(occupied.has(c)){if(e)attrIf(e,'visibility','hidden');if(box)attrIf(box,'visibility','hidden');continue}
+   let t=hi===lo?1:(n-lo)/(hi-lo);
+   if(!e){let [x,y]=xy(c);e=el('text',{x,y:y+.5,'text-anchor':'middle','dominant-baseline':'central'});e.append(document.createTextNode(''),el('title'));numberNodes[c]=e;numbers.append(e)}
+   let label=n?String(n):'?';
+   if(e.firstChild.nodeValue!==label){e.firstChild.nodeValue=label;textIf(e.lastChild,n?`当前已知黑方必胜总手数：${n}`:'原上界缺失或未通过证明，正在补充证明')}
+   attrIf(e,'fill',n?numberColor(t):'#777');attrIf(e,'visibility','visible');
+   let solid=!!n&&hist.length>1&&continuousOn&&exact?.[c]===n,dashed=!!n&&hist.length>1&&continuousOn&&!solid&&reduced?.[c]===n;
+   if(solid||dashed){
+    if(!box){box=el('rect',{fill:'none',stroke:'#333','stroke-width':.7,'pointer-events':'none'});exactBoxes62[c]=box;e.after(box)}
+    // Compact box: 18 x 14 for two digits, vs 20 x 16 before.
+    let [x,y]=xy(c),width=String(n).length*7.5+3;
+    attrIf(box,'x',x-width/2);attrIf(box,'y',y-6.5);attrIf(box,'width',width);attrIf(box,'height',14);
+    attrIf(box,'stroke-dasharray',solid?'none':'2 1.5');attrIf(box,'data-exact',String(solid));attrIf(box,'visibility','visible');
+   }else if(box)attrIf(box,'visibility','hidden');
+ }
+ attrIf(numbers,'display','inline');
+}
+function clearAnalysis(){values=null;valuesKey='';scanChecked=scanTotal=0}
+const originalAnalysis62=new Map,learned62=new Map,invalid62=new Map;
+const historyLRU63=new Map;
+let lowMemory63=Number(navigator.deviceMemory)>0&&Number(navigator.deviceMemory)<=4;
+function touchHistory63(k){
+ historyLRU63.delete(k);historyLRU63.set(k,1);
+ let cap=lowMemory63?128:256;
+ while(historyLRU63.size>cap){
+  let old=historyLRU63.keys().next().value;historyLRU63.delete(old);packedHistories64.delete(old);
+  for(let a of [analysisCache,originalAnalysis62,learned62,invalid62,exactValues62,reducedValues62,lowerValues62])a.delete(old);
+ }
+}
+function acceptAnalysis(m){
+ const k=hist.join(',');touchHistory63(k);let saved=analysisCache.get(k),next=m.values.slice(),bad=invalid62.get(k),learn=learned62.get(k);
+ let initial=originalAnalysis62.get(k)?.initial?.slice()||m.values.slice();
+ for(let c=0;c<225;c++)if(!initial[c]&&m.values[c])initial[c]=m.values[c];
+ originalAnalysis62.set(k,{values:m.values.slice(),hints:m.hints||null,initial,unresolved:m.unresolved||[]});
+ let unresolved=new Set(m.unresolved||[]);
+ if(unresolved.size){if(!bad)bad=new Set;for(let c of unresolved)bad.add(c);invalid62.set(k,bad)}
+ if(saved)for(let c=0;c<225;c++)if(saved[c]&&!unresolved.has(c))next[c]=next[c]?Math.min(saved[c],next[c]):saved[c];
+ if(learn)for(let c=0;c<225;c++){let q=learn[c];if(q?.move<225){let n=hist.length+1+q.bound;next[c]=next[c]?Math.min(next[c],n):n}}
+ let lows=lowerValues62.get(k);
+ if(lows)for(let c=0;c<225;c++)if(lows[c]&&next[c]&&next[c]<=lows[c]){
+  if(!bad)bad=new Set;bad.add(c);invalid62.set(k,bad);
+  let a=m.values[c]>lows[c]?m.values[c]:0,b=learn?.[c]?.move<225&&hist.length+1+learn[c].bound>lows[c]?hist.length+1+learn[c].bound:0;
+  next[c]=a&&b?Math.min(a,b):a||b;
+ }
+ if(bad)for(let c of bad)if(!next[c]&&learn?.[c]?.move<225&&hist.length+1+learn[c].bound>(lows?.[c]||0))next[c]=hist.length+1+learn[c].bound;
+ let exact=exactValues62.get(k);if(exact)for(let c=0;c<225;c++)if(exact[c]){
+  if(m.values[c]>0&&m.values[c]<exact[c]){if(!bad)bad=new Set;bad.add(c);invalid62.set(k,bad)}
+  next[c]=exact[c];
+ }
+ values=next;valuesKey=k;analysisCache.set(k,next.slice());scanChecked=m.checked;scanTotal=m.total;
+ if(m.target){let i=info[hist.length]||(info[hist.length]={});if(!bad?.size){i.target=Math.min(i.target>0?i.target:m.target,m.target);i.bound=i.target-hist.length}
+ else{let all=true,max=0,occupied=new Set(hist);for(let c=0;c<225;c++)if(!occupied.has(c)){if(!next[c])all=false;else max=Math.max(max,next[c])}i.target=all?max:0;i.bound=all?max-hist.length:null}
+ if(plans[hist.length]&&!bad?.size&&m.checked===m.total)plans[hist.length].bound=Math.min(plans[hist.length].bound,m.target-hist.length+1)}
+ refreshTarget64(next);dirty64();syncContinuous();
+}
+// V62 ver1: visible heartbeat and strict easiest-first search. The latest
+// positive witnesses are mirrored in the UI so no published improvement is
+// lost even if the background worker fails.
+let continuousOn=false,continuousWorker=null,continuousReady=false,continuousSyncKey='',pendingMateMove=null,continuousStatus=null;
+let lastContinuous63=0,continuousFailures63=0,lookupTimer63=null,continuousRestart63=null,continuousAwaiting63=false;
+function continuousButton(status='',short=''){
+ let b=$('continuousSearch');b.setAttribute('aria-pressed',String(continuousOn));
+ if(hist.length===1&&continuousOn){textIf(b,'搜索等待');b.title='持续搜索已开启，等待白方第一手';return}
+ textIf(b,short||(continuousOn?'搜索中…':'持续搜索'));
+ b.title=status||(continuousOn?'持续搜索已开启，等待引擎':'持续搜索已关闭');
+}
+function pauseContinuous(){if(continuousReady)try{continuousWorker.postMessage({type:'pause'})}catch(_){}continuousAwaiting63=false;continuousSyncKey='';continuousStatus=null;if(continuousOn)continuousButton('等待新盘面','搜索等待')}
+let bookRequest66=null;
+function repairNeeded68(){
+ if(hist.length<=1||busy||done||!ready||hist.length%2!==1||!values||valuesKey!==hist.join(','))return false;
+ let occ=new Set(hist);return values.some((v,c)=>!v&&!occ.has(c));
+}
+function searchWanted68(){return continuousOn||repairNeeded68()}
+function syncContinuous(){
+ if(hist.length===1){if(continuousReady&&continuousSyncKey)pauseContinuous();if(continuousOn)continuousButton();return}
+ if(searchWanted68()&&!continuousWorker&&!busy&&ready&&!done){startContinuousWorker()}
+ if(!continuousReady||!ready||busy||done||hist.length%2!==1)return;
+ let k=hist.join(','),a=originalAnalysis62.get(k),unproven=plans[hist.length]?.kind==='unproven';
+ let sig=request+'|'+k+'|'+continuousOn+'|'+repairNeeded68()+'|'+(a?a.values.join(','):'')+'|'+(a?.hints?.join(',')||'')+'|'+(a?.unresolved?.join(',')||'');
+ if(continuousOn&&a&&hist.length>=5&&a.values.some(v=>v-hist.length-1>=13)&&(!bookRequest66||bookRequest66.id!==request||bookRequest66.key!==k||bookRequest66.worker!==continuousWorker)){
+  bookRequest66={id:request,key:k,worker:continuousWorker};try{postMain67(worker,{type:'book66',id:request,history:hist.slice(),values:a.values,hints:a.hints,plan:plans[hist.length]||null})}catch(_){}
+ }
+ if(sig===continuousSyncKey)return;continuousSyncKey=sig;lastContinuous63=performance.now();continuousAwaiting63=true;
+ try{continuousWorker.postMessage({type:'sync',id:request,history:hist.slice(),values:a?.values||null,hints:a?.hints||null,originalValues:a?.initial||a?.values||null,enabled:searchWanted68(),repairOnly:!continuousOn,unresolved:a?.unresolved||[],unproven,mirror:{witnesses:learned62.get(k)||null,lowers:lowerValues62.get(k)||null}})}catch(e){continuousError(String(e))}
+}
+function acceptContinuous(m){
+ if(m.durable?.length){mergeDurable64(m.durable);dirty64(!continuousOn&&!m.durableMore)}
+ if(m.id!==request||busy||done||hist.length===1||hist.length%2!==1)return;
+ let k=hist.join(',');touchHistory63(k);let a=valuesKey===k&&values?values.slice():(analysisCache.get(k)?.slice()||Array(225).fill(0)),changed=false;
+ let known=learned62.get(k)||Array(225).fill(null),persistChanged64=false;learned62.set(k,known);
+ for(let c=0;c<225;c++){
+  let z=m.witnesses?.[c];if(z&&z.move!==c&&!hist.includes(z.move)&&(!known[c]||z.exact&&!known[c].exact||!known[c].exact&&z.bound<known[c].bound)){known[c]=z;persistChanged64=true}
+  if(m.values[c]>0&&(!a[c]||m.values[c]<a[c])){a[c]=m.values[c];changed=true}
+ }
+ let bad=invalid62.get(k)||new Set,lows=lowerValues62.get(k)||Array(225).fill(0);
+ for(let c=0;c<225;c++)if(m.lowerValues?.[c]>lows[c]){lows[c]=m.lowerValues[c];persistChanged64=true}
+ lowerValues62.set(k,lows);
+ for(let c of m.invalid||[]){bad.add(c);let b=m.values[c]||(known[c]?.move<225?hist.length+1+known[c].bound:0);
+  if(a[c]>lows[c]&&(!b||a[c]<b))b=a[c];
+  if(a[c]!==b){a[c]=b;changed=true}}
+ for(let c=0;c<225;c++)if(a[c]&&lows[c]&&a[c]<=lows[c]){bad.add(c);a[c]=m.values[c]>lows[c]?m.values[c]:0;changed=true}
+ if(bad.size)invalid62.set(k,bad);
+ let exact=exactValues62.get(k)||Array(225).fill(0);
+ for(let c=0;c<225;c++)if(m.exactValues?.[c]>0){
+  let n=m.exactValues[c];if(exact[c]!==n){exact[c]=n;changed=true}
+  if(a[c]!==n){a[c]=n;changed=true}
+ }
+ exactValues62.set(k,exact);
+ let reduced=reducedValues62.get(k)||Array(225).fill(0);
+ for(let c=0;c<225;c++)if(m.reducedValues?.[c]>0&&reduced[c]!==m.reducedValues[c]){reduced[c]=m.reducedValues[c];changed=true}
+ reducedValues62.set(k,reduced);
+ if(changed){values=a;valuesKey=k;analysisCache.set(k,a.slice());}
+ let occupied=new Set(hist),all=true,max=0;
+ for(let c=0;c<225;c++)if(!occupied.has(c)){if(!a[c])all=false;else max=Math.max(max,a[c])}
+ let i=info[hist.length]||(info[hist.length]={});
+ if(all&&max){let t=bad.size?max:Math.min(i.target>0?i.target:max,max);if(i.target!==t){i.target=t;i.bound=t-hist.length;changed=true}}
+ else if(bad.size&&i.target!==0){i.target=0;i.bound=null;changed=true}
+ continuousStatus={...m,durable:undefined};
+ let detail='精确 '+m.confirmed+'/'+m.total+'；缩短 '+m.shorter+'；累计节点 '+m.nodes.toLocaleString()+'；'+m.rate.toLocaleString()+' 节点/秒；计算 '+(m.computeMs/1000).toFixed(1)+' 秒；缓存 '+m.cache;
+ if(m.running)detail+='；'+(m.activeLane==='upper'?'降界':'证明')+' '+m.activeCap+' ply；最小 '+m.minimum+' ply；降界候选 '+m.upperPending+'；降界/证明节点 '+m.upperNodes.toLocaleString()+'/'+m.proofNodes.toLocaleString();
+ if(m.conflicts)detail+='；发现 '+m.conflicts+' 个原上界冲突，已撤销并继续搜索';
+ if(continuousOn)continuousButton(detail,m.complete?'搜索完成':m.waiting?'等待上界':('搜索 '+m.confirmed+'/'+m.total+'\n'+(m.nodes>=100000000?(m.nodes/100000000).toFixed(2)+'亿':m.nodes>=10000?(m.nodes/10000).toFixed(1)+'万':m.nodes)+'节点'));
+ else continuousButton('已暂停；'+detail,'持续搜索');
+ if(changed)scheduleAnalysisDraw();if(changed||persistChanged64)dirty64();if(!continuousOn&&!repairNeeded68()&&m.running)syncContinuous();
+}
+function cachedMate62(h){
+ let k=h.slice(0,-1).join(','),c=h.at(-1),z=learned62.get(k)?.[c],low=lowerValues62.get(k)?.[c];
+ let lower=low?low-h.length:-1;
+ if(z&&z.bound>Math.max(z.lower??-1,lower))return {...z,lower:Math.max(z.lower??-1,lower)};
+ return lower>=1?{move:255,bound:255,lower}:null;
+}
+function dispatchMateMove(id,result=null){
+ let q=pendingMateMove;if(!q||q.id!==id)return;pendingMateMove=null;clearTimeout(lookupTimer63);lookupTimer63=null;
+ if(id!==request||!busy||hist.join(',')!==q.history.join(','))return;
+ let saved=cachedMate62(q.history);if(saved&&(!result||saved.exact&&!result.exact||!result.exact&&saved.bound<result.bound))result=saved;
+ if(result&&saved){let l=Math.max(result.lower??-1,saved.lower??-1);if(result.bound>l)result={...result,lower:l};else result={move:255,bound:255,lower:l}}
+ if(result&&result.bound<= (result.lower??-1))result={move:255,bound:255,lower:result.lower};
+ postMove64({type:'move',id,history:q.history,plan:q.plan,learned:result,forceRecovery:!!q.forceRecovery&&!result});
+}
+let moveAck64=null,moveAckId64=-1;
+function clearMoveAck64(){clearTimeout(moveAck64);moveAck64=null;moveAckId64=-1}
+function postMove64(message){
+ clearMoveAck64();moveAckId64=message.id;
+ try{postMain67(worker,message)}catch(e){clearMoveAck64();retryMove(String(e),false);return}
+ function check(){
+  if(moveAckId64!==message.id||request!==message.id||!busy)return;
+  if(document.hidden){moveAck64=setTimeout(check,10000);return}
+  clearMoveAck64();retryMove('后台分析阻塞了落子请求',false);
+ }
+ moveAck64=setTimeout(check,10000);
+}
+function sendMove62(id,forceRecovery=false){
+ if(!mainReady68){startWorker(forceRecovery);return}
+ let q={id,history:hist.slice(),plan:plans[hist.length-1]||null,forceRecovery};
+ if(!continuousReady){let learned=cachedMate62(q.history);postMove64({type:'move',id,history:q.history,plan:q.plan,learned,forceRecovery:forceRecovery&&!learned});return}
+ // A stalled worker must not prevent an actual move indefinitely.
+ // The mirrored positive witness is retained even when a worker dies.
+ pendingMateMove=q;clearTimeout(lookupTimer63);
+ lookupTimer63=setTimeout(()=>{if(pendingMateMove?.id===id){dispatchMateMove(id);continuousError('持续搜索响应超时')}},3500);
+ try{continuousWorker.postMessage({type:'lookup',id,history:q.history})}catch(e){dispatchMateMove(id);continuousError(String(e))}
+}
+function continuousError(message){
+ let retry=searchWanted68()&&continuousFailures63<1&&!/contradiction|invalid history|positive root/.test(message);
+ continuousReady=false;continuousSyncKey='';continuousStatus=null;continuousAwaiting63=false;
+ if(continuousWorker)continuousWorker.terminate();continuousWorker=null;
+ if(pendingMateMove)dispatchMateMove(pendingMateMove.id);dirty64(true);drawNumbers();
+ if(retry){
+  continuousFailures63++;lowMemory63=true;
+  continuousButton('持续搜索已释放内存，正在恢复','搜索恢复中');
+  clearTimeout(continuousRestart63);continuousRestart63=setTimeout(()=>{continuousRestart63=null;if(searchWanted68()&&!busy&&!done)startContinuousWorker()},100);
+ }else{
+  continuousOn=false;drawNumbers();continuousButton('持续搜索异常：'+message,'搜索异常');$('toast').textContent='持续搜索异常：'+message;
+ }
+}
+async function startContinuousWorker(){
+ if(hist.length===1||!mainReady68||continuousWorker||continuousLoading67||continuousRestart63!==null||!ready||busy||done||!searchWanted68())return;
+ continuousLoading67=true;let mode=lowMemory63;
+ try{
+  let [continuousSource,wasmBytes,source]=await Promise.all([text67('continuous-worker'),load67(mode?'mate-low':'mate-normal'),text67('main-worker')]);
+  if(hist.length===1||!mainReady68||!searchWanted68()||!ready||busy||done||continuousWorker||mode!==lowMemory63)return;
+  let url=URL.createObjectURL(new Blob([continuousSource],{type:'text/javascript'}));
+  let active;
+  try{active=new Worker(url)}finally{URL.revokeObjectURL(url)}
+  continuousWorker=active;lastContinuous63=performance.now();
+  active.onmessage=({data:m})=>{
+   if(continuousWorker!==active)return;lastContinuous63=performance.now();
+   if(m.type==='ready'){continuousReady=true;continuousSyncKey='';syncContinuous()}
+   else if(m.type==='bounds'){continuousAwaiting63=false;acceptContinuous(m)}
+   else if(m.type==='durable641'){mergeDurable64(m.durable);dirty64(!continuousOn&&m.last)}
+   else if(m.type==='lookup')dispatchMateMove(m.id,m.result);
+   else if(m.type==='error')continuousError(m.message);
+  };
+  active.onerror=e=>{if(continuousWorker===active)continuousError(e.message||'工作线程错误')};
+  active.onmessageerror=()=>{if(continuousWorker===active)continuousError('工作线程消息错误')};
+  let b=wasmBytes.slice();
+  // Reuse the embedded Scalar binary, but instantiate it independently
+  // in the continuous worker. Never share seeded opening-book TT data.
+  let match=/const SCALAR_WASM='([^']+)'/.exec(source);
+  if(!match)throw Error('缺少独立战术引擎');
+  let native=Uint8Array.from(atob(match[1]),c=>c.charCodeAt(0));
+  active.postMessage({type:'init',wasm:b,native,lowMemory:lowMemory63,durable:[...durableRoots64.values()]},[b.buffer,native.buffer]);
+ }catch(e){if(searchWanted68()&&hist.length>1)continuousError(String(e))}
+ finally{continuousLoading67=false;if(mode!==lowMemory63&&searchWanted68()&&!continuousWorker&&ready&&!busy&&!done)startContinuousWorker()}
+}
+// A hidden/throttled tab is not evidence of a crash. Only monitor an
+// initializing or actively searching worker while the page is visible.
+setInterval(()=>{
+ if(hist.length===1||document.hidden||!searchWanted68()||!continuousWorker||busy)return;
+ if((!continuousReady||continuousAwaiting63||continuousStatus?.running)&&performance.now()-lastContinuous63>15000)continuousError('持续搜索心跳超时');
+},2000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastContinuous63=performance.now();if(continuousOn)syncContinuous()}});
+$('continuousSearch').onclick=()=>{
+ continuousOn=!continuousOn;continuousButton();
+ if(continuousOn){continuousFailures63=0;if(hist.length>1){$('showNumbers').checked=true;drawNumbers();startContinuousWorker()}}
+ else{clearTimeout(continuousRestart63);continuousRestart63=null;pauseContinuous();drawNumbers()}
+ dirty64(true);syncContinuous();
+};
+continuousButton();
+
+function scheduleAnalysisDraw(){if(!analysisFrame)analysisFrame=requestAnimationFrame(()=>{analysisFrame=0;draw()})}
+function startAnalysis(){
+ if(hist.length===1&&!busy&&!done){showOpening68();if(mainReady68)postMain67(worker,{type:'analyze',id:request,history:[112],plan:null});return}
+ if(!ready||!mainReady68||busy||done||hist.length%2!==1)return;
+ if(plans[hist.length]?.kind==="unproven"){let k=hist.join(','),a=analysisCache.get(k);if(a){values=a.slice();valuesKey=k;refreshTarget64(a);draw()}syncContinuous();return;}
+ let k=hist.join(',');touchHistory63(k);let saved=analysisCache.get(k);
+ if(valuesKey!==k){values=saved?saved.slice():null;valuesKey=saved?k:'';scanChecked=0;scanTotal=225-hist.length}
+ refreshTarget64(values);draw();postMain67(worker,{type:'analyze',id:request,history:hist.slice(),plan:plans[hist.length]||null});syncContinuous();
+}
+function draw(){let common=0;while(common<stoneHistory.length&&common<hist.length&&stoneHistory[common]===hist[common])common++;while(stones.childNodes.length>common*2)stones.lastChild.remove();hist.slice(common).forEach((c,j)=>{let i=common+j;let [x,y]=xy(c),black=i%2===0;stones.append(el('circle',{cx:x,cy:y,r:R,fill:black?'#050505':'#fff',stroke:black?'#050505':'#555','stroke-width':black?.5:1}),el('text',{x,y:y+.8,'text-anchor':'middle','dominant-baseline':'middle','font-family':'Georgia,Times New Roman,serif','font-size':i+1>=100?15.5:19,'font-weight':700,fill:black?'#fff':'#171717','pointer-events':'none'},i+1))});stoneHistory=hist.slice();drawPreview();done=victory();drawNumbers();textIf($('played'),hist.length);let i=info[hist.length]||info[hist.length-1],target=i?.target??(i?.bound?hist.length+i.bound:0);if(hist.length%2===0&&!done){let last=info[hist.length-1];target=last?.target??0}if(done===1)target=hist.length;if(done===2||done===3)target=0;textIf($('remaining'),target?Math.max(0,target-hist.length):'—');htmlIf($('target'),target?'第 <strong>'+target+'</strong> 手':'<strong>—</strong>');$('undo').disabled=(!ready&&!busy)||hist.length<=1;$('copy').disabled=!hist.length;$('new').disabled=!ready&&!busy;let msg=!ready&&!busy?'正在初始化 WASM…':done===1?'黑方获胜':done===2?'白方获胜':done===3?'和棋':busy?(searchStatus||'黑方思考中…'):hist.length%2===0?'黑方等待引擎恢复…':'轮到白方落子';let detail=i?.kind&&hist.length>1&&!busy&&!done?'<br><span style="color:#777;font-size:12px">'+i.kind+(i.ms!==undefined?' · '+Math.round(i.ms)+' ms':'')+'</span>':'';htmlIf($('state'),'<b>'+msg+'</b>'+detail)}
+let previewKey=-2;function drawPreview(){let k=!ready||busy||done||hist.length%2!==1||hover<0||hist.includes(hover)?-1:hover;if(k===previewKey)return;previewKey=k;preview.replaceChildren();if(k<0)return;let [x,y]=xy(hover);preview.append(el('circle',{cx:x,cy:y,r:R,fill:'#fff',stroke:'#555','stroke-width':1,'stroke-dasharray':'1.5 2.2'}))}
+// V10 mobile: convert viewport coordinates into the square SVG viewBox.
+function at(e){
+  if(!Number.isFinite(e.clientX)||!Number.isFinite(e.clientY))return -1;
+  const rect=svg.getBoundingClientRect();
+  if(!rect.width||!rect.height)return -1;
+  const scale=Math.min(rect.width,rect.height)/640;
+  const x=(e.clientX-rect.left-(rect.width-640*scale)/2)/scale;
+  const y=(e.clientY-rect.top-(rect.height-640*scale)/2)/scale;
+  const c=Math.round((x-P)/D),r=Math.round((y-P)/D);
+  if(c<0||c>14||r<0||r>14)return -1;
+  return r*15+c;
+}
+function play(c){if(!ready||busy||done||hist.length%2!==1||c<0||hist.includes(c))return;pauseContinuous();if(hist.length===1&&continuousOn)$('showNumbers').checked=true;hist.push(c);clearAnalysis();hover=-1;done=victory();if(done){draw();dirty64(true);return}busy=true;moveRetry=0;searchStatus='';$('toast').textContent='';draw();let id=++request;dirty64(true);sendMove62(id)}
+// V10 mobile: one tap = one move; scrolling, dragging and multi-touch do not place stones.
+let tap=null,lastTouch=-Infinity;
+function beginTap(id,e){
+  const cell=at(e);
+  tap=cell<0?null:{id,x:e.clientX,y:e.clientY,cell};
+}
+function trackTap(id,e){
+  if(tap&&tap.id===id&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>12)tap=null;
+}
+function finishTap(id,e){
+  if(!tap||tap.id!==id)return;
+  const start=tap;tap=null;
+  if(Math.hypot(e.clientX-start.x,e.clientY-start.y)>12)return;
+  const c=at(e);
+  if(c>=0)play(c);
+}
+function clearTap(){tap=null;hover=-1;drawPreview()}
+if('PointerEvent' in window){
+  svg.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary){clearTap();return}
+    if(e.button!==0)return;
+    beginTap(e.pointerId,e);
+    if(tap&&e.pointerType!=='mouse'){
+      try{svg.setPointerCapture(e.pointerId)}catch(_){}
+    }
+  });
+  svg.addEventListener('pointermove',e=>{
+    trackTap(e.pointerId,e);
+    if(e.pointerType==='mouse'){hover=at(e);drawPreview()}
+  });
+  svg.addEventListener('pointerup',e=>{
+    if(e.isPrimary&&e.button===0)finishTap(e.pointerId,e);
+  });
+  svg.addEventListener('pointercancel',clearTap);
+  svg.addEventListener('lostpointercapture',e=>{if(tap&&tap.id===e.pointerId)clearTap()});
+  svg.addEventListener('pointerleave',e=>{
+    if(e.pointerType==='mouse')clearTap();
+  });
+}else{
+  // Older mobile browsers: native touch events, with synthetic mouse clicks suppressed.
+  svg.addEventListener('touchstart',e=>{
+    lastTouch=performance.now();
+    if(e.touches.length!==1){clearTap();return}
+    const t=e.changedTouches[0];beginTap(t.identifier,t);
+  },{passive:true});
+  svg.addEventListener('touchmove',e=>{
+    if(e.touches.length!==1){clearTap();return}
+    for(const t of Array.from(e.changedTouches))trackTap(t.identifier,t);
+  },{passive:true});
+  svg.addEventListener('touchend',e=>{
+    lastTouch=performance.now();
+    if(e.touches.length){clearTap();return}
+    for(const t of Array.from(e.changedTouches)){
+      if(tap&&tap.id===t.identifier){
+        if(e.cancelable)e.preventDefault();
+        finishTap(t.identifier,t);
+      }
+    }
+  },{passive:false});
+  svg.addEventListener('touchcancel',clearTap);
+  svg.addEventListener('mousemove',e=>{if(performance.now()-lastTouch>800){hover=at(e);drawPreview()}});
+  svg.addEventListener('mouseleave',clearTap);
+  svg.addEventListener('click',e=>{if(performance.now()-lastTouch>800&&e.button===0)play(at(e))});
+}
+svg.addEventListener('contextmenu',e=>e.preventDefault());
+window.addEventListener('blur',clearTap);
+svg.addEventListener('keydown',e=>{let r=keyboard/15|0,c=keyboard%15;if(e.key==='ArrowLeft')c--;else if(e.key==='ArrowRight')c++;else if(e.key==='ArrowUp')r--;else if(e.key==='ArrowDown')r++;else if(e.key==='Enter'||e.key===' '){e.preventDefault();play(keyboard);return}else return;e.preventDefault();keyboard=Math.max(0,Math.min(14,r))*15+Math.max(0,Math.min(14,c));hover=keyboard;drawPreview()});
+function reset(){clearMoveAck64();idleWorkerRetries63=0;pauseContinuous();pendingMateMove=null;clearTimeout(lookupTimer63);lookupTimer63=null;tap=null;searchStatus="";moveRetry=0;let cancel=busy;request++;clearAnalysis();hist=[112];plans={1:null};info={1:{bound:32,target:33,kind:'开局'}};busy=false;done=0;hover=-1;$('toast').textContent='';if(cancel)startWorker();else startAnalysis();draw();dirty64(true)}
+$('new').onclick=reset;$('undo').onclick=()=>{clearMoveAck64();pauseContinuous();pendingMateMove=null;clearTimeout(lookupTimer63);lookupTimer63=null;tap=null;searchStatus='';moveRetry=0;if(hist.length<=1)return;let cancel=busy;request++;clearAnalysis();busy=false;let n=hist.length%2===0?hist.length-1:hist.length-2;hist=hist.slice(0,n);for(let k of Object.keys(plans))if(+k>n)delete plans[k];for(let k of Object.keys(info))if(+k>n)delete info[k];done=0;hover=-1;if(cancel)startWorker();else startAnalysis();draw();dirty64(true)};$('copy').onclick=async()=>{let s=hist.map((c,i)=>`${i+1}.${label(c)}`).join(' ');try{await navigator.clipboard.writeText(s)}catch{let t=document.createElement('textarea');t.value=s;document.body.append(t);t.select();let ok=document.execCommand('copy');t.remove();if(!ok){prompt('复制棋谱',s);return}}$('toast').textContent='棋谱已复制'};
+
+function decode85(s){
+ const alphabet="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+-;<=>?@^_`{|}~",table=new Int16Array(128);table.fill(-1);
+ for(let i=0;i<85;i++)table[alphabet.charCodeAt(i)]=i;
+ if(s.length%5)throw Error('Base85 length');
+ const a=new Uint8Array(s.length/5*4);
+ for(let i=0,j=0;i<s.length;i+=5,j+=4){
+  let a0=table[s.charCodeAt(i)],a1=table[s.charCodeAt(i+1)],a2=table[s.charCodeAt(i+2)],a3=table[s.charCodeAt(i+3)],a4=table[s.charCodeAt(i+4)];
+  if((a0|a1|a2|a3|a4)<0)throw Error('Base85 digit');
+  let v=((((a0*85+a1)*85+a2)*85+a3)*85+a4);
+  if(v>4294967295)throw Error('Base85 overflow');
+  a[j]=v>>>24;a[j+1]=v>>>16;a[j+2]=v>>>8;a[j+3]=v;
+ }
+ return a;
+}
+
+function recoveryWin(board,c,color){
+ let y=c/15|0,x=c%15;
+ for(let [dy,dx] of [[0,1],[1,0],[1,1],[1,-1]]){
+   let n=1;
+   for(let s of [-1,1])for(let k=1;;k++){
+     let yy=y+s*k*dy,xx=x+s*k*dx;
+     if(yy<0||yy>=15||xx<0||xx>=15||board[yy*15+xx]!==color)break;
+     n++;
+   }
+   if(n>=5)return true;
+ }
+ return false;
+}
+// The proof-only WASM ABI cannot return a best move for a lost/drawn
+// position. Only after no winning proof is available (or a forced
+// immediate loss is known), search every legal black move and every
+// legal white reply. No fabricated mate bound, no random move.
+let recoveryWindows=null;
+function normalSearch(board){
+ if(!recoveryWindows){
+   let windows=[],by=Array.from({length:225},()=>[]);
+   for(let y=0;y<15;y++)for(let x=0;x<15;x++)for(let [dy,dx] of [[0,1],[1,0],[1,1],[1,-1]]){
+     let yy=y+4*dy,xx=x+4*dx;if(yy<0||yy>=15||xx<0||xx>=15)continue;
+     let a=Array.from({length:5},(_,k)=>(y+k*dy)*15+x+k*dx),i=windows.length;
+     windows.push(a);for(let c of a)by[c].push(i);
+   }
+   recoveryWindows={windows,by};
+ }
+ let {windows,by}=recoveryWindows,bc=new Uint8Array(windows.length),wc=new Uint8Array(windows.length);
+ let weights=[0,2,18,180,15000,100000000],value=(b,w)=>b&&w?0:b?weights[b]:-weights[w];
+ let score=0,legal=[];
+ for(let c=0;c<225;c++)if(!board[c])legal.push(c);
+ for(let i=0;i<windows.length;i++){
+   for(let c of windows[i]){if(board[c]===1)bc[i]++;else if(board[c]===2)wc[i]++}
+   score+=value(bc[i],wc[i]);
+ }
+ function change(c,color,d){
+   let a=color===1?bc:wc;
+   for(let i of by[c]){score-=value(bc[i],wc[i]);a[i]+=d;score+=value(bc[i],wc[i])}
+ }
+ let best=-Infinity,move=-1,nodes=0;
+ for(let m of legal){
+   board[m]=1;change(m,1,1);nodes++;
+   if(recoveryWin(board,m,1)){
+     change(m,1,-1);board[m]=0;
+     return {move:m,bound:1,plan:{kind:'proof',bound:1,typ:0},kind:'正常搜索 · 立即连五',nodes};
+   }
+   let worst=Infinity;
+   for(let w of legal)if(w!==m){
+     board[w]=2;change(w,2,1);nodes++;
+     let s=recoveryWin(board,w,2)?-1000000000:score;
+     change(w,2,-1);board[w]=0;worst=Math.min(worst,s);
+     if(worst<best)break; // sound alpha cut for this two-ply evaluation
+   }
+   if(worst===Infinity)worst=0;
+   change(m,1,-1);board[m]=0;
+   // Stable center preference only breaks equal searched scores.
+   let dist=c=>Math.abs(c%15-7)+Math.abs((c/15|0)-7);
+   if(move<0||worst>best||worst===best&&dist(m)<dist(move)){best=worst;move=m}
+ }
+ if(move<0)throw Error('棋盘已满');
+ return {move,bound:null,plan:{kind:'unproven',bound:null},kind:'正常搜索 · 尚无必胜证明',nodes};
+}
+
+function finishMove(m){
+ if(m.id!==request||!busy)return;clearMoveAck64();
+ if(!Number.isInteger(m.move)||m.move<0||m.move>224||hist.includes(m.move)||
+    !(m.bound===null||Number.isInteger(m.bound)&&m.bound>0&&m.bound%2===1)){
+   retryMove('引擎返回无效结果');return;
+ }
+ if(m.recovered){analysisCache.clear();packedHistories64.clear()}
+ hist.push(m.move);plans[hist.length]=m.plan;
+ info[hist.length]={bound:m.bound===null?null:m.bound-1,target:m.bound===null?0:hist.length-1+m.bound,kind:m.kind||'已证明上界',ms:m.ms};
+ busy=false;searchStatus='';moveRetry=0;done=victory();$('toast').textContent='';
+ if(!done&&m.initial)acceptAnalysis(m.initial);
+ else if(!done&&hist.length===3&&opening68){
+  let q=opening68.first.get(hist[1]);
+  if(q&&q.move===m.move&&q.bound===m.bound&&JSON.stringify(q.plan)===JSON.stringify(m.plan))acceptAnalysis(unpackOpening68(q.snap));
+ }
+ draw();dirty64(true);startAnalysis();
+}
+function retryMove(message,forceRecovery=true){
+ if(!busy||done||hist.length%2!==0)return;clearMoveAck64();pendingMateMove=null;clearTimeout(lookupTimer63);lookupTimer63=null;
+ if(moveRetry++===0){
+   searchStatus='正在恢复原版 WASM 搜索…';lowMemory63=true;releaseContinuous64();draw();startWorker(forceRecovery);return;
+ }
+ // Only for an actual worker/initialization failure after retry:
+ // perform a real two-ply search rather than invent a mate or random move.
+ try{
+   let b=new Uint8Array(225);hist.forEach((c,i)=>b[c]=i%2+1);
+   let t=performance.now(),z=normalSearch(b);
+   ready=false;finishMove({id:request,...z,recovered:true,ms:performance.now()-t,kind:'正常搜索 · 工作线程异常后恢复'});
+   startWorker();
+ }catch(e){busy=false;searchStatus='';$('toast').textContent=String(e.message||e);draw()}
+}
+let idleWorkerRetries63=0,mainInitPending63=false,mainInitStart63=0;
+setInterval(()=>{
+ if(document.hidden||!mainInitPending63||ready||performance.now()-mainInitStart63<30000)return;
+ mainInitPending63=false;if(busy){retryMove('原引擎初始化响应超时',false);return}
+ if(idleWorkerRetries63++===0){lowMemory63=true;releaseContinuous64();startWorker();return}
+ if(worker)worker.terminate();$('toast').textContent='原引擎初始化超时';draw();
+},3000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mainInitPending63)mainInitStart63=performance.now()});
+function releaseContinuous64(){
+ dirty64(true);if(continuousWorker)continuousWorker.terminate();continuousWorker=null;continuousReady=false;continuousSyncKey='';continuousStatus=null;continuousAwaiting63=false;
+}
+async function startWorker(resumeMove=false){
+ const epoch=++mainEpoch67;
+ mainReady68=false;
+ if(hist.length===1&&!busy){
+  clearMoveAck64();pauseContinuous();if(worker)worker.terminate();worker=null;
+  mainInitPending63=false;ready=false;draw();showOpening68();return;
+ }
+ clearMoveAck64();if(lowMemory63&&continuousWorker)releaseContinuous64();
+ mainInitPending63=true;mainInitStart63=performance.now();pauseContinuous();if(worker)worker.terminate();worker=null;continuousSyncKey='';ready=false;clearAnalysis();let saved64=analysisCache.get(hist.join(','));if(saved64){values=saved64.slice();valuesKey=hist.join(',');refreshTarget64(values)}draw();
+ try{
+ let initialGroups=groups67({type:hist.length%2===0?'move':'analyze',history:hist});
+ let [source,b,w,e,x,initialParts]=await Promise.all([text67('main-worker'),book67(),load67('main-wasm'),load67('extra'),load67('index-directory'),Promise.all(initialGroups.map(i=>load67(cfg67.groups[i].name)))]);
+ if(epoch!==mainEpoch67)return;
+ let blob=new Blob([source],{type:'text/javascript'}),url=URL.createObjectURL(blob);
+ try{worker=new Worker(url)}finally{URL.revokeObjectURL(url)}
+ const activeWorker=worker;
+ worker.onmessage=({data:m})=>{
+ if(worker!==activeWorker)return;
+ if(m.type==='ready'){
+   let st=workerStates67.get(activeWorker);
+   for(let j=0;j<initialGroups.length;j++){let i=initialGroups[j],g=cfg67.groups[i],d=initialParts[j].slice();activeWorker.postMessage({type:'index67',first:g.first,last:g.last,data:d},[d.buffer]);st.loaded.add(i)}
+   initialParts.length=0;
+   mainInitPending63=false;mainReady68=true;ready=true;draw();
+   // Recreate the original root's native seed before the first actual move.
+   if(busy&&hist.length===2)postMain67(activeWorker,{type:'analyze',id:-1,history:[112],plan:null});
+   if(busy&&!done&&hist.length%2===0)sendMove62(request,!!resumeMove);
+   else startAnalysis();
+ }
+ else if(m.type==='moveStarted'){if(m.id===request)clearMoveAck64()}
+ else if(m.type==='move'){finishMove(m)}
+ else if(m.type==='searchProgress'){
+   if(m.id!==request||!busy)return;
+   searchStatus=m.stage==='normal'?'黑方正常搜索中…':m.cap?'WASM 无时限搜索中（'+m.cap+' ply）…':'正在恢复原版 WASM 搜索…';
+   draw();
+ }else if(m.type==='book66'){
+  if(m.id===request&&m.history?.join(',')===hist.join(',')&&continuousReady&&continuousWorker===bookRequest66?.worker)try{continuousWorker.postMessage({type:'book66',id:m.id,rows:m.rows})}catch(_){}
+ }else if(m.type==='analysis'){
+ if(m.id!==request||busy||done||hist.length%2!==1)return;
+ acceptAnalysis(m);scheduleAnalysisDraw();
+ }else if(m.type==='error'){
+ if(!ready){mainInitPending63=false;mainReady68=false;}
+ if(m.id!==undefined&&m.id!==request)return;
+ if(m.scope==='analyze'){if(m.id===request&&!busy&&!done){$('toast').textContent='盘面分析异常：'+m.message;syncContinuous()}return}
+ if(busy){retryMove(m.message);return}
+ if(idleWorkerRetries63++===0){lowMemory63=true;releaseContinuous64();startWorker();return}ready=false;$('toast').textContent=m.message;draw();
+ }
+ };
+ const failOriginal641=e=>{
+ if(worker!==activeWorker)return;mainInitPending63=false;mainReady68=false;
+ if(busy){retryMove(e.message);return}
+ if(idleWorkerRetries63++===0){lowMemory63=true;releaseContinuous64();startWorker();return}ready=false;activeWorker.terminate();$('state').textContent='WASM 工作线程错误';$('toast').textContent=e.message||'工作线程消息错误';
+ };
+ worker.onerror=failOriginal641;worker.onmessageerror=failOriginal641;
+ workerStates67.set(worker,{loaded:new Set,queue:[],running:false});
+ // Copy the small shared assets so overlapping restart loads cannot detach another request.
+ w=w.slice();e=e.slice();x=x.slice();
+ worker.postMessage({type:'init',book:b,wasm:w,extra:e,index:x,lowMemory:lowMemory63},[b.buffer,w.buffer,e.buffer,x.buffer]);
+ }catch(e){if(epoch!==mainEpoch67)return;mainInitPending63=false;mainReady68=false;if(busy){retryMove(String(e));return}$('state').textContent='浏览器不支持所需功能';$('toast').textContent=String(e)}
+}
+// No speculative device-wide memory reading: use Chrome's optional JS
+// heap ratio only when available, and require sustained high pressure.
+let heapPressure641=0;
+setInterval(()=>{
+ if(document.hidden||!continuousOn||!continuousWorker||busy||lowMemory63)return;
+ let q=performance.memory;
+ if(!q||!q.jsHeapSizeLimit)return;
+ if(q.usedJSHeapSize/q.jsHeapSizeLimit>=.85)heapPressure641++;else heapPressure641=0;
+ if(heapPressure641>=2){heapPressure641=0;continuousError('检测到持续高内存压力')}
+},5000);
+window.addEventListener('pagehide',e=>{if(e.persisted){dirty64(true);releaseContinuous64()}});
+window.addEventListener('pageshow',e=>{if(e.persisted&&continuousOn)syncContinuous()});
+// Durable state is restored before either worker is started.
+$('showNumbers').checked=false;$('showNumbers').onchange=()=>{drawNumbers();dirty64(true)};
+/* V64: small durable certificates, never raw WASM memory or DFS stacks.
+ * Stored data is trusted only as same-version local cache; validate shape,
+ * history, parity, bounds and witness legality before restoring.
+ */
+const STORE64='gomoku.freestyle15.v64.7562462',STORE_LIMIT64=480000,ROOT_LIMIT64=4096;
+const durableRoots64=new Map,packedHistories64=new Map,encodedRoots64=new Map,storeSlots641=new Map;
+let storage64=null,storageSlot64=-1,storageSeq64=0,storageDirty64=false,storageTimer64=null,storageIdle64=null,storageRestoring64=false,storageStatus64='not-started',storageRetryAt64=0;
+function int64(x,a,b){return Number.isInteger(x)&&x>=a&&x<=b}
+function b64encode64(a){let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(s)}
+function b64decode64(s,n){if(typeof s!=='string'||s.length>Math.ceil(n/3)*4)return null;try{let a=Uint8Array.from(atob(s),c=>c.charCodeAt(0));return a.length===n?a:null}catch(_){return null}}
+function checksum64(s){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return (h>>>0).toString(16)}
+function history64(h,odd=false){
+ if(!Array.isArray(h)||h.length<1||h.length>225||h[0]!==112||odd&&h.length%2!==1)return false;
+ let b=new Uint8Array(225);
+ for(let i=0;i<h.length;i++){let c=h[i];if(!int64(c,0,224)||b[c])return false;b[c]=i%2+1;if(i<h.length-1&&recoveryWin(b,c,b[c]))return false}
+ return true
+}
+function total64(n,h){return int64(n,h.length+2,225)&&n%2===1}
+function cleanPlan64(p,n){
+ if(!p||typeof p!=='object')return null;
+ if(p.kind==='unproven')return {kind:'unproven',bound:null};
+ if(!int64(p.bound,1,226-n)||p.bound%2!==1)return null;
+ if(p.kind==='book'){
+  if(!int64(p.id,0,467651)||!int64(p.s,0,7)||!int64(p.cap,0,225))return null;
+  return {kind:'book',id:p.id,s:p.s,cap:p.cap,bound:p.bound}
+ }
+ if(p.kind==='proof'||p.kind==='continuous')return {kind:p.kind,bound:p.bound,typ:int64(p.typ,0,65535)?p.typ:0};
+ if(p.kind==='template'){
+  let count=0;
+  function line(a){return Array.isArray(a)&&a.length<=225&&a.every(c=>int64(c,0,224))}
+  function sub(a,depth){if(!Array.isArray(a)||a.length>225||depth>32)return null;let out=[];for(let t of a){if(++count>4096||!t||!int64(t.m,0,224)||!line(t.l))return null;let z=sub(t.sub||[],depth+1);if(!z)return null;out.push({m:t.m,l:t.l.slice(),sub:z})}return out}
+  let z=sub(p.sub||[],0);if(!z||!line(p.line||[]))return null;
+  return {kind:'template',bound:p.bound,cap:int64(p.cap,0,225)?p.cap:12,line:(p.line||[]).slice(),sub:z}
+ }
+ return null
+}
+function rootRow64(row){
+ if(!Array.isArray(row)||row.length!==4)return null;
+ let [k,b,m,l]=row;if(typeof k!=='string'||k.length<3||k.length>225)return null;
+ let n=k.charCodeAt(0);if(!int64(n,1,112)||k.length!==2*n+1)return null;
+ let seen=new Uint8Array(225),last=-1;
+ for(let i=1;i<k.length;i++){if(i===n+1)last=-1;let c=k.charCodeAt(i);if(c>224||c<=last||seen[c])return null;seen[c]=1;last=c}
+ let max=225-2*n;
+ if(!(b===255||int64(b,1,max)&&b%2===1&&int64(m,0,224)&&!seen[m]))return null;
+ if(!(l===-1||int64(l,1,max)&&l%2===1)||b<=l||b===255&&l===-1)return null;
+ return [k,b,b===255?255:m,l]
+}
+function mergeDurable64(rows){
+ if(!Array.isArray(rows))return;
+ for(let row of rows){let z=rootRow64(row);if(!z)continue;let [k,b,m,l]=z,old=durableRoots64.get(k);
+  if(old){if(old[1]<b){b=old[1];m=old[2]}l=Math.max(l,old[3]);if(b<=l){durableRoots64.delete(k);encodedRoots64.delete(k);continue}}
+  durableRoots64.delete(k);durableRoots64.set(k,[k,b,m,l]);if(!encodedRoots64.has(k))encodedRoots64.set(k,b64encode64(Uint8Array.from(k,c=>c.charCodeAt(0))));
+ }
+ while(durableRoots64.size>ROOT_LIMIT64){let k=durableRoots64.keys().next().value;durableRoots64.delete(k);encodedRoots64.delete(k)}
+}
+function packHistory64(k){
+ let h=k.split(',').map(Number);if(!history64(h,true))return null;
+ let a=originalAnalysis62.get(k),z=learned62.get(k),l=lowerValues62.get(k),d=analysisCache.get(k),bad=invalid62.get(k),occ=new Set(h),bytes=new Uint8Array(225*7),useful=false;
+ for(let c=0;c<225;c++)if(!occ.has(c)){
+  let j=7*c,q=z?.[c],lo=l?.[c],bound=q?.bound,move=q?.move;
+  if(!total64(lo,h))lo=0;
+  if(int64(q?.lower,1,224-h.length)&&q.lower%2===1)lo=Math.max(lo,h.length+1+q.lower);
+  let proof=int64(bound,1,224-h.length)&&bound%2===1&&int64(move,0,224)&&move!==c&&!occ.has(move)&&(!lo||h.length+1+bound>lo);
+  bytes[j]=proof?move:255;bytes[j+1]=proof?bound:255;bytes[j+2]=lo;
+  bytes[j+3]=total64(a?.initial?.[c],h)?a.initial[c]:0;
+  bytes[j+4]=total64(a?.values?.[c],h)?a.values[c]:0;
+  let hint=a?.hints?.[c];bytes[j+5]=int64(hint,0,224)&&hint!==c&&!occ.has(hint)?hint:255;
+  bytes[j+6]=total64(d?.[c],h)&&d[c]>lo?d[c]:0;
+  if(proof||lo||bytes[j+3]||bytes[j+4]||bytes[j+6])useful=true;
+ }
+ return useful?[k,b64encode64(bytes)]:null
+}
+function unpackHistory64(row){
+ if(!Array.isArray(row)||row.length!==2||typeof row[0]!=='string'||row[0].length>900)return false;
+ let k=row[0],h=k.split(',').map(Number);if(!history64(h,true)||h.join(',')!==k)return false;
+ let b=b64decode64(row[1],225*7);if(!b)return false;
+ let occ=new Set(h),a=Array(225).fill(0),initial=a.slice(),base=a.slice(),hints=Array(225).fill(255),lows=a.slice(),exact=a.slice(),reduced=a.slice(),learn=Array(225).fill(null),bad=new Set;
+ for(let c=0;c<225;c++)if(!occ.has(c)){
+  let j=7*c,m=b[j],d=b[j+1],l=b[j+2],i=b[j+3],u=b[j+4],hint=b[j+5],display=b[j+6];
+  if(total64(l,h))lows[c]=l;else l=0;
+  if(total64(i,h))initial[c]=i;
+  if(total64(u,h))base[c]=u;
+  if(int64(hint,0,224)&&hint!==c&&!occ.has(hint))hints[c]=hint;
+  if(total64(display,h)&&display>l)a[c]=display;
+  if(base[c]>l)a[c]=a[c]?Math.min(a[c],base[c]):base[c];
+  if(base[c]&&base[c]<=l||initial[c]&&initial[c]<=l)bad.add(c);
+  if(int64(d,1,224-h.length)&&d%2===1&&int64(m,0,224)&&m!==c&&!occ.has(m)&&h.length+1+d>l){
+   let n=h.length+1+d,lower=l?l-h.length-1:-1,ex=d===lower+2;
+   learn[c]={move:m,bound:d,lower,exact:ex};
+   if(ex){exact[c]=n;a[c]=n}else a[c]=a[c]?Math.min(a[c],n):n;
+   if(initial[c]&&n<initial[c])reduced[c]=n;
+  }
+ }
+ touchHistory63(k);originalAnalysis62.set(k,{values:base,hints,initial});analysisCache.set(k,a);learned62.set(k,learn);lowerValues62.set(k,lows);exactValues62.set(k,exact);reducedValues62.set(k,reduced);if(bad.size)invalid62.set(k,bad);return true
+}
+function game64(){
+ let ps={},is={};
+ for(let n=1;n<=hist.length;n+=2){
+  let q=cleanPlan64(plans[n],n);if(q)ps[n]=q;
+  let i=info[n];if(i){let target=int64(i.target,n,225)&&i.target%2===1?i.target:0;is[n]={target,bound:target?target-n:null,kind:typeof i.kind==='string'?i.kind.slice(0,100).replace(/[<>&]/g,''):'',ms:Number.isFinite(i.ms)?Math.max(0,Math.min(i.ms,1e12)):undefined}}
+ }
+ return {h:hist.slice(),plans:ps,info:is,show:!!$('showNumbers').checked}
+}
+function snapshot64(maxHist=128,maxRoots=ROOT_LIMIT64){
+ let g=game64(),keys=[],seen=new Set;
+ // Current game and undo prefixes are more important than old branches.
+ for(let n=hist.length%2?hist.length:hist.length-1;n>=1;n-=2){let k=hist.slice(0,n).join(',');keys.push(k);seen.add(k)}
+ for(let k of [...historyLRU63.keys()].reverse())if(!seen.has(k)){keys.push(k);seen.add(k)}
+ let rows=[],size=0;
+ for(let k of keys){if(rows.length>=maxHist)break;let row=packedHistories64.get(k);if(row===undefined){row=packHistory64(k);if(row){packedHistories64.set(k,row);while(packedHistories64.size>256)packedHistories64.delete(packedHistories64.keys().next().value)}}if(!row)continue;size+=row[0].length+row[1].length+16;if(size>STORE_LIMIT64*0.72)break;rows.push(row)}
+ let roots=[];
+ for(let z of [...durableRoots64.values()].reverse()){
+  if(roots.length>=maxRoots)break;let k=encodedRoots64.get(z[0]);size+=k.length+32;if(size>STORE_LIMIT64*0.92)break;roots.push([k,...z.slice(1)])
+ }
+ return {v:1,seq:storageSeq64+1,game:g,rows,roots}
+}
+function envelope64(s){let body=JSON.stringify(s);return JSON.stringify({body,check:checksum64(body)})}
+function read64(store,slot){
+ try{let text=store.getItem(STORE64+'.'+slot);if(!text||text.length>STORE_LIMIT64)return null;let e=JSON.parse(text);if(typeof e.body!=='string'||checksum64(e.body)!==e.check)return null;let z=JSON.parse(e.body);if(z.v!==1||!int64(z.seq,1,Number.MAX_SAFE_INTEGER)||!history64(z.game?.h)||!Array.isArray(z.rows)||z.rows.length>128||!Array.isArray(z.roots)||z.roots.length>ROOT_LIMIT64)return null;return z}catch(_){return null}
+}
+function getStores64(){let a=[];for(let name of ['localStorage','sessionStorage'])try{let s=window[name];if(s)a.push([name,s])}catch(_){}return a}
+function restore64(){
+ storageRestoring64=true;
+ try{
+  let best=null;
+  for(let [name,store] of getStores64())for(let slot of [0,1]){let z=read64(store,slot);if(z){let prior=storeSlots641.get(store);if(!prior||z.seq>prior.seq)storeSlots641.set(store,{slot,seq:z.seq});if(!best||z.seq>best.z.seq)best={z,slot,store,name}}}
+  if(!best){storageStatus64='empty';return false}
+  let {z,slot,store,name}=best;storage64=store;storageSlot64=slot;storageSeq64=z.seq;storageStatus64=name;
+  // Oldest first: current and recent histories survive bounded LRU.
+  for(let row of z.rows.slice().reverse())unpackHistory64(row);
+  let roots=[];for(let row of z.roots.slice().reverse()){if(!Array.isArray(row)||row.length!==4||typeof row[0]!=='string'||row[0].length>300)continue;try{roots.push([atob(row[0]),...row.slice(1)])}catch(_){}}
+  mergeDurable64(roots);
+  hist=z.game.h.slice();plans={1:null};info={1:{target:33,bound:32,kind:'开局'}};
+  for(let n=3;n<=hist.length;n+=2){
+   let q=cleanPlan64(z.game.plans?.[n],n);plans[n]=q||{kind:'unproven',bound:null};
+   let i=z.game.info?.[n],target=int64(i?.target,n,225)&&i.target%2===1?i.target:q?.bound?n-1+q.bound:0;
+   info[n]={target,bound:target?target-n:null,kind:typeof i?.kind==='string'?i.kind.slice(0,100).replace(/[<>&]/g,''):'已恢复棋局'}
+  }
+  $('showNumbers').checked=!!z.game.show;done=victory();busy=!done&&hist.length%2===0;moveRetry=0;
+  let k=hist.join(','),a=analysisCache.get(k);if(a){values=a.slice();valuesKey=k;touchHistory63(k);refreshTarget64(a)}
+  return true
+ }finally{storageRestoring64=false}
+}
+function flush64(){
+ clearTimeout(storageTimer64);storageTimer64=null;if(storageIdle64!==null&&typeof cancelIdleCallback==='function')cancelIdleCallback(storageIdle64);storageIdle64=null;if(!storageDirty64||storageRestoring64||Date.now()<storageRetryAt64)return false;
+ let stores=getStores64();
+ // localStorage remains preferred; sessionStorage is a fallback only.
+ // Atomic two-slot commit. On quota failure shrink old history/root data;
+ // the previously valid slot is not removed before the new one is saved.
+ for(let [name,store] of stores)for(let [nh,nr] of [[128,4096],[64,1024],[16,128],[1,0]]){
+  try{
+   let z=snapshot64(nh,nr),text=envelope64(z);if(text.length>STORE_LIMIT64)continue;
+   let prior=storeSlots641.get(store),slot=prior?.slot===0?1:0;store.setItem(STORE64+'.'+slot,text);
+   storeSlots641.set(store,{slot,seq:z.seq});storage64=store;storageSlot64=slot;storageSeq64=z.seq;storageDirty64=false;storageStatus64=name;return true
+  }catch(_){}
+ }
+ storageStatus64='unavailable';storageRetryAt64=Date.now()+30000;try{let t=$('toast');if(t&&!t.textContent)t.textContent='浏览器暂不允许保存棋局；本次会话仍可正常使用'}catch(_){}return false
+}
+function dirty64(immediate=false){
+ if(storageRestoring64)return;packedHistories64.delete(hist.join(','));storageDirty64=true;
+ if(immediate){flush64();return}
+ if(storageTimer64===null&&storageIdle64===null)storageTimer64=setTimeout(()=>{storageTimer64=null;if(typeof requestIdleCallback==='function')storageIdle64=requestIdleCallback(flush64,{timeout:1000});else flush64()},2500)
+}
+function refreshTarget64(a){
+ if(hist.length%2!==1||done||!a)return;
+ let occ=new Set(hist),max=0,all=true;
+ for(let c=0;c<225;c++)if(!occ.has(c)){if(!a[c])all=false;else max=Math.max(max,a[c])}
+ let i=info[hist.length]||(info[hist.length]={});
+ if(all&&max){let bad=invalid62.get(hist.join(','))?.size;i.target=bad?max:Math.min(i.target>0?i.target:max,max);i.bound=i.target-hist.length}else if(invalid62.get(hist.join(','))?.size){i.target=0;i.bound=null}
+}
+window.addEventListener('pagehide',flush64);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush64()});
+
+restore64();continuousButton();draw();startWorker(false);
+</script>
+
+</body></html>
+
+
+
+
+
+
+
+
+<!--
+MIT License
+
+Copyright (c) 2026 Peixu Yan
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+# Licence for data and documents
+
+The source code in this repository (the checkers in `checkers/`, the scripts in `tools/`, the programs in `lower-bound/`, `tests/compare.py` and `tests/broken_checkers.py`) is released under the MIT licence in `LICENSE`.
+
+Everything else (the certificates, the expected outputs, the records in `records/`, the test corpus in `tests/corpus/`, and the documents in `docs/`) is released under the Creative Commons Attribution 4.0 International licence (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/).
+
+Copyright (c) 2026 Peixu Yan.
+
+Not covered: the rv2 strategy tree (`gomoku.json`, https://github.com/MaximRud/rv2), which is not included here and is published by its author without a licence.
+
+Derived data: Peixu Yan, https://github.com/imxiaoker/gomoku-15x15-proof.
+-->
+
