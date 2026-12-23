@@ -2,7 +2,7 @@
 // V67ver6: online navigation revalidates; offline uses the last good shell.
 // Data requests are deliberately not intercepted: the page's content-addressed
 // cache and the browser HTTP cache work even if this worker cannot install.
-const RELEASE='V70ver1';
+const RELEASE='V71';
 const scope=new URL(self.registration.scope);
 const prefix='gomoku.v67.shell:'+scope.href+':';
 const name=prefix+RELEASE;
