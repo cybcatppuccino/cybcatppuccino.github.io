@@ -1,3 +1,4 @@
+<!-- v36: cross-device history controls; full reversible game snapshots; recover automatically pruned pencil marks; minimal interaction fixes. -->
 <!-- v35: audited 17-clue index and uniform multi-cell candidate editing; OCR glyph bank losslessly LZ4-packed. -->
 <!-- v34: adaptive cooperative fish-search budgets; exact-17 collection exception.\n49,158 entries from supplied Tdoku data/puzzles2_17_clue, lossless prefix/gzip encoding.\nCollection sources: Gordon Royle, Dobrichev, and the 49158th entry from blue (EnjoySudoku forum).\nDataset redistribution terms not independently verified. -->\n<!-- v33 seed bank: 659 sampled puzzles from the supplied Tdoku data.zip
   (puzzles1_unbiased, puzzles2_17_clue, puzzles3_magictour_top1465,
@@ -42,7 +43,7 @@ Generated synthetic images: 10000; formats: {'PNG': 1670, 'JPEG': 1670, 'WEBP': 
 Pre-final regression sample: 120 images, 9720 cells; exact cells 7378, main digit correct 4138/4582, main digit and role correct 3846/4582, exact candidate cells 412/2018.
 The final build additionally adjusts narrow 1/7 discrimination and flags edge-touching notes. Final browser regression: three supplied Sudoku images, 82 givens and 18 entries matched manual transcription; handwritten candidate notes still require review. Six image formats passed browser import smoke tests. TIFF support is limited to uncompressed 8-bit strip-based images. The 10,000-image corpus was generated, not fully OCR-tested. Identically styled givens and entries cannot be distinguished reliably from pixels alone.
 -->
-<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>数独 Offline v35</title><style>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>数独 Offline v36</title><style>
 *{box-sizing:border-box}body{margin:0;background:white;color:black;font:16px system-ui,sans-serif;min-height:100dvh;display:grid;place-items:center}main{display:flex;align-items:center;gap:24px;padding:12px}#board{width:min(65vw,85dvh,720px);aspect-ratio:1;display:grid;grid-template-columns:repeat(9,1fr);border:2px solid black}.cell{position:relative;min-width:0;min-height:0;border:0;border-right:1px solid #aaa;border-bottom:1px solid #aaa;background:white;padding:0;font-size:clamp(18px,4vw,48px);display:grid;place-items:center;cursor:pointer}.cell:nth-child(3n){border-right:2px solid black}.cell:nth-child(9n){border-right:0}.cell:nth-child(n+19):nth-child(-n+27),.cell:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid black}.cell:nth-child(n+73){border-bottom:0}.given{font-weight:800;background:#eee}.selected{box-shadow:inset 0 0 0 3px black}.wrong{outline:2px dashed black;outline-offset:-5px}.notes{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);font-size:clamp(9px,1.3vw,17px);font-weight:400;color:#444}.notes span{display:grid;place-items:center}aside{width:220px;display:grid;gap:7px}.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}button{font:inherit;color:black;background:white;border:1px solid black;border-radius:0;min-height:40px;cursor:pointer;touch-action:manipulation}button:active{background:#ddd}.keys button{aspect-ratio:1.4;font-size:24px}button:disabled{opacity:.45} @media(orientation:portrait){main{flex-direction:column;gap:12px;width:100%;padding:8px}#board{width:min(96vw,54dvh,720px)}aside{width:min(96vw,54dvh,720px)}.actions{grid-template-columns:repeat(4,1fr);gap:4px}.actions button{font-size:13px;min-height:36px}.keys{gap:4px}.keys button{aspect-ratio:auto;min-height:36px}.cell{font-size:clamp(18px,6vw,42px)}.notes{font-size:clamp(8px,2.5vw,14px)}}
 
 /* Fixed square tracks, responsive controls, and touch-safe targets. */
@@ -89,7 +90,7 @@ html.v24Desktop button[data-v24-key]{overflow-wrap:anywhere}
 #v24KeysBody dl{display:grid;grid-template-columns:minmax(85px,1fr) minmax(0,2fr);gap:4px 12px;margin:0}
 #v24KeysBody dt{font-weight:650;overflow-wrap:anywhere}#v24KeysBody dd{margin:0;overflow-wrap:anywhere}
 
-</style><div id="bootNotice" role="status" style="position:fixed;z-index:9999;top:0;left:0;right:0;padding:10px;background:#f5eee0;color:#563d21;text-align:center">正在初始化数独… 若此提示持续不消失，请重新下载完整 HTML 并在浏览器中打开。</div><main><div id="board" role="grid"></div><aside><div class="actions"><div class="controlGroup setupGroup"><button id="generate">自动出题</button><button id="upload">上传图片</button><button id="edit">修改题目</button><button id="rate">评分</button><button id="copyBoard">复制盘面</button><button id="importBoard">导入问题</button><button id="exportBoard">导出图片</button></div><div class="controlGroup helpGroup"><button id="hint">提示</button><button id="check">检查</button><button id="auto">自动完成</button><button id="solve">求解</button></div><div class="controlGroup noteGroup"><button id="calc">计算候选</button><button id="clearNotes">清除候选</button></div><div class="controlGroup resetGroup"><button id="clearAll">清除所有</button></div></div><div class="playControls"><div class="controlGroup playGroup"><button id="mode">填数</button><button id="erase">清除</button></div><div class="keys" id="keys"></div></div><div id="v24History" class="v24History"><button id="v24Undo" type="button">撤销</button><button id="v24Redo" type="button">重做</button><button id="v24Help" type="button">快捷键</button></div><div class="hintMessage" id="hintMessage" aria-live="polite"></div></aside></main><dialog id="v24KeysDialog" aria-labelledby="v24KeysTitle"><div class="v24KeysHead"><h2 id="v24KeysTitle">电脑快捷键</h2><button id="v24KeysClose" type="button">关闭</button></div><div id="v24KeysBody"></div></dialog><dialog id="v29Proof" aria-labelledby="v29ProofTitle"><div class="v28DialogHead"><h2 id="v29ProofTitle">推理过程</h2><button id="v29ProofClose" type="button">关闭</button></div><p id="v29ProofIntro"></p><div id="v29Tree"><div id="v29TreeInner"><div id="v29Root"></div><svg id="v29Fork" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"></svg><div class="v29Cases" id="v29Cases"></div></div></div><div id="v29Flow" class="v29Flow"></div></dialog><dialog id="v28Transfer" aria-labelledby="v28TransferTitle"><div class="v28DialogHead"><h2 id="v28TransferTitle">导入问题</h2><button id="v28Close" type="button">关闭</button></div><p id="v28TransferHelp"></p><textarea id="v28Text" rows="10" spellcheck="false" autocapitalize="off" aria-label="盘面文本"></textarea><div id="v28Preview" role="status" aria-live="polite"></div><div class="v28DialogActions"><button id="v28Paste" type="button">从剪贴板粘贴</button><button id="v28Parse" type="button">解析预览</button><button id="v28Apply" type="button" disabled>确认导入</button></div></dialog><input id="file" type="file" accept="image/*,.tif,.tiff" hidden>
+</style><div id="bootNotice" role="status" style="position:fixed;z-index:9999;top:0;left:0;right:0;padding:10px;background:#f5eee0;color:#563d21;text-align:center">正在初始化数独… 若此提示持续不消失，请重新下载完整 HTML 并在浏览器中打开。</div><main><div id="board" role="grid"></div><aside><div class="actions"><div class="controlGroup setupGroup"><button id="generate">自动出题</button><button id="upload">上传图片</button><button id="edit">修改题目</button><button id="rate">评分</button><button id="copyBoard">复制盘面</button><button id="importBoard">导入问题</button><button id="exportBoard">导出图片</button></div><div class="controlGroup helpGroup"><button id="hint">提示</button><button id="check">检查</button><button id="auto">自动完成</button><button id="solve">求解</button></div><div class="controlGroup noteGroup"><button id="calc">计算候选</button><button id="clearNotes">清除候选</button></div><div class="controlGroup resetGroup"><button id="clearAll">清除所有</button></div></div><div class="playControls"><div class="controlGroup playGroup"><button id="mode">填数</button><button id="erase">清除</button></div><div class="keys" id="keys"></div><div id="v24History" class="v24History"><button id="v24Undo" type="button">撤销</button><button id="v24Redo" type="button">重做</button><button id="v24Help" type="button">快捷键</button></div></div><div class="hintMessage" id="hintMessage" aria-live="polite"></div></aside></main><dialog id="v24KeysDialog" aria-labelledby="v24KeysTitle"><div class="v24KeysHead"><h2 id="v24KeysTitle">电脑快捷键</h2><button id="v24KeysClose" type="button">关闭</button></div><div id="v24KeysBody"></div></dialog><dialog id="v29Proof" aria-labelledby="v29ProofTitle"><div class="v28DialogHead"><h2 id="v29ProofTitle">推理过程</h2><button id="v29ProofClose" type="button">关闭</button></div><p id="v29ProofIntro"></p><div id="v29Tree"><div id="v29TreeInner"><div id="v29Root"></div><svg id="v29Fork" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"></svg><div class="v29Cases" id="v29Cases"></div></div></div><div id="v29Flow" class="v29Flow"></div></dialog><dialog id="v28Transfer" aria-labelledby="v28TransferTitle"><div class="v28DialogHead"><h2 id="v28TransferTitle">导入问题</h2><button id="v28Close" type="button">关闭</button></div><p id="v28TransferHelp"></p><textarea id="v28Text" rows="10" spellcheck="false" autocapitalize="off" aria-label="盘面文本"></textarea><div id="v28Preview" role="status" aria-live="polite"></div><div class="v28DialogActions"><button id="v28Paste" type="button">从剪贴板粘贴</button><button id="v28Parse" type="button">解析预览</button><button id="v28Apply" type="button" disabled>确认导入</button></div></dialog><input id="file" type="file" accept="image/*,.tif,.tiff" hidden>
 <style>
 #ocrDialog{width:min(960px,96vw);max-height:94dvh;overflow:auto;border:1px solid #555;padding:16px;border-radius:8px;color:#18242b;background:#fff}#ocrDialog::backdrop{background:#0007}#ocrDialog h2{margin:0 0 8px;font-size:20px}#ocrDialog p{margin:6px 0;font-size:13px;line-height:1.5}.ocrLayout{display:grid;grid-template-columns:1fr 1fr;gap:14px}.ocrPane{min-width:0}#ocrPreview{display:block;width:auto;max-width:100%;height:auto;max-height:55vh;margin:auto;cursor:crosshair;border:1px solid #aaa}#ocrReviewGrid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));border:2px solid #334155;aspect-ratio:1}.ocrCell{min-width:0;min-height:0;aspect-ratio:1;border:0;border-right:1px solid #cbd5e1;border-bottom:1px solid #cbd5e1;font-size:clamp(12px,2.3vw,26px);padding:0;overflow:hidden}.ocrCell:nth-child(3n){border-right:2px solid #334155}.ocrCell:nth-child(9n){border-right:0}.ocrCell:nth-child(n+19):nth-child(-n+27),.ocrCell:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid #334155}.ocrCell.G{font-weight:700;background:#edf1f4}.ocrCell.E{color:#075e9a;background:#e5f5ff}.ocrCell.N{color:#87550b;font-size:clamp(8px,1.3vw,13px);overflow-wrap:anywhere;background:#fff9e9}.ocrCell.u{box-shadow:inset 0 0 0 2px #e49b22}.ocrCell.conflict{background:#ffd4d4}.ocrCell.active{outline:3px solid #0874c9;outline-offset:-3px}.ocrEdit{display:flex;gap:10px;align-items:center;margin-top:8px}.ocrEdit canvas{width:90px;height:90px;border:1px solid #bbb}.ocrEdit select,.ocrEdit input{width:100%;font:inherit;padding:6px;margin:3px 0}.ocrBtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.ocrBtns button{padding:5px 9px;min-height:34px;font-size:13px;border:1px solid #aab3bd;border-radius:4px}.ocrBtns #ocrApply{background:#075e9a;color:white;border-color:#075e9a}@media(max-width:650px){.ocrLayout{grid-template-columns:1fr}#ocrPreview{max-height:40vh}#ocrDialog{padding:10px}}
 </style><dialog id="ocrDialog"><h2>图片识别 · 核对后导入</h2><p>灰色：已知数；蓝色：填入数；黄色：候选数；橙框：较低确定度；绿框：较高确定度（≥90%，未人工确认）。红底：已知数冲突。图片本身无法证明数字来源时，请手动确认。</p><p id="ocrSummary"></p><div class="ocrLayout"><div class="ocrPane ocrSource"><canvas id="ocrPreview"></canvas><div class="ocrBtns ocrManualRow"><button id="ocrManual">手动框选网格</button></div><div class="ocrBtns ocrReviewActions"><button id="ocrConfirmCell">确认此格</button><button id="ocrNext">下一个待核对</button><button id="ocrAllGiven">大数字全设为已知</button><button id="ocrSwap">互换已知/填入</button><button id="ocrGivenOnly">只有已知数</button><button id="ocrSmart">智能修改</button><p id="ocrSmartStatus" role="status" aria-live="polite"></p></div></div><div class="ocrPane ocrResult"><div id="ocrReviewGrid"></div><div class="ocrEdit"><canvas id="ocrCrop"></canvas><div style="flex:1"><strong id="ocrPosition"></strong><div id="ocrRoleButtons" role="group" aria-label="数字类型"><button type="button" data-role="G">已知数</button><button type="button" data-role="E">用户填入</button><button type="button" data-role="N">候选数</button></div><div id="ocrKeypad" role="group" aria-label="数字键盘"><button type="button" data-digit="1">1</button><button type="button" data-digit="2">2</button><button type="button" data-digit="3">3</button><button type="button" data-digit="4">4</button><button type="button" data-digit="5">5</button><button type="button" data-digit="6">6</button><button type="button" data-digit="7">7</button><button type="button" data-digit="8">8</button><button type="button" data-digit="9">9</button><button type="button" data-digit="0" class="ocrClear">清除</button></div></div></div></div></div><div class="ocrBtns ocrFooter"><button id="ocrApply">确认导入</button><button id="ocrCancel">取消，不修改题目</button></div></dialog>
@@ -551,6 +552,19 @@ html.v24Desktop aside .actions button[data-v24-key]::after{font-size:.68em;margi
  aside .v24History{grid-column:1/-1;grid-row:3}
 }
 </style>
+
+<style id="v36HistoryLayout">
+aside .playControls>.v24History,html.v24Desktop aside .playControls>.v24History{
+ display:grid;grid-column:1;grid-row:auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;min-width:0
+}
+aside .playControls>.v24History #v24Help{display:none}
+html.v24Desktop aside .playControls>.v24History{grid-template-columns:repeat(3,minmax(0,1fr))}
+html.v24Desktop aside .playControls>.v24History #v24Help{display:block}
+aside .playControls>.v24History button{border:1px solid #d9c6ae;background:#f7eee2;color:#694c32;border-radius:6px;font-weight:650;min-width:0;min-height:38px;padding:4px 2px;font-size:12px;line-height:1.2;overflow-wrap:anywhere}
+aside .playControls>.v24History button:disabled{opacity:.48;cursor:default}
+aside .playControls>.v24History button:focus-visible{outline:2px solid #694c32;outline-offset:1px}
+@media(orientation:landscape) and (max-height:580px){aside .playControls>.v24History button{min-height:34px}}
+</style>
 <script>
 window.addEventListener('error',function(e){var n=document.getElementById('bootNotice');if(n)n.textContent='初始化失败：请确认下载的是完整 HTML 文件，并使用浏览器打开。';});
 </script>
@@ -559,34 +573,65 @@ const $=id=>document.getElementById(id), A=()=>Array(81).fill(0), ALL=511;
 let selected=new Set(),drag=null,badNotes=new Map();let editing=false;let given=A(),entry=A(),notes=A(),uncertain=A(),bad=new Set(),sel=-1,highlight=0,mode=false,fix=false;
 const peers=Array.from({length:81},(_,i)=>Array.from({length:81},(_,j)=>j).filter(j=>i!==j&&(i/9|0)===(j/9|0)||i!==j&&i%9===j%9||i!==j&&(i/27|0)===(j/27|0)&&((i%9)/3|0)===((j%9)/3|0)));
 const bit=n=>1<<(n-1), mask=(b,i)=>ALL&~peers[i].reduce((m,j)=>m|(b[j]?bit(b[j]):0),0), board=()=>given.map((v,i)=>v||entry[i]);
+let v36Pruned=A(),v36BoardKey=null;
 let hintWatch=null,idleHintWorker=null;let outline;let hintSource=new Set(),hintTarget=new Set(),hintExcluded=A(),hintPending=null,hintStage=0,hintWorker=null,hintKey="",hintBusy=false;
 function drawSelection(){if(!outline){outline=document.createElementNS('http://www.w3.org/2000/svg','svg');outline.id='selectionOutline';outline.setAttribute('viewBox','0 0 9 9');outline.setAttribute('aria-hidden','true');$('board').append(outline)}let d='';for(let i of selected){let x=i%9,y=i/9|0;if(y===0||!selected.has(i-9))d+=`M${x} ${y}H${x+1}`;if(y===8||!selected.has(i+9))d+=`M${x} ${y+1}H${x+1}`;if(x===0||!selected.has(i-1))d+=`M${x} ${y}V${y+1}`;if(x===8||!selected.has(i+1))d+=`M${x+1} ${y}V${y+1}`}if(outline._d!==d){outline.innerHTML='<path d="'+d+'" fill="none" stroke="black" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linecap="square" stroke-linejoin="miter"/>';outline._d=d}}
 let v31Frames=[],v31FrameHint=null,v31Override=null,v31PlanFrame=null,v31PlanHint=null,v31PlanValue=null;
-function render(){let active=selected.size>1?0:sel>=0?(given[sel]||(!editing&&entry[sel])||0):highlight;for(let i=0;i<81;i++){let e=$('c'+i),v=given[i]||(!editing&&entry[i])||v31Temporary(i);let cls='cell'+(given[i]?' given':'')+(editing&&given[i]&&peers[i].some(j=>given[j]===given[i])?' v28Conflict':'')+(active&&(v===active||(!editing&&!v&&(notes[i]&bit(active))))?' highlight':'')+(selected.has(i)?' selected':'')+(bad.has(i)||badNotes.has(i)?' wrong':'')+(hintSource.has(i)?' hintSource':'')+(hintTarget.has(i)?' hintTarget':'');cls+=hintCellClass(i);if(e.className!==cls)e.className=cls;let content=v?String(v):'<div class="notes">'+Array.from({length:9},(_,j)=>hintSpan(i,j+1)).join('')+'</div>';if(e._content!==content){e.innerHTML=content;e._content=content}}drawSelection();drawHintLinks();$('mode').textContent=mode?'填候选':'填数';$('check').textContent=!editing&&fix?'纠错':'检查';v24Record();v27Save();}
-for(let i=0;i<81;i++){let e=document.createElement('button');e.id='c'+i;e.setAttribute('aria-label',`第${(i/9|0)+1}行第${i%9+1}列`);e.onclick=e=>{if(e.detail!==0)return;if(selected.size===1&&selected.has(i)){selected.clear();sel=-1;v24Anchor=-1}else{sel=i;selected=new Set([i]);v24Anchor=i}highlight=0;render()};e.ondblclick=()=>{if(editing)return;if(given[i]){entry[i]=given[i];given[i]=0}else if(entry[i]){given[i]=entry[i];entry[i]=0}resetCheck();render()};$('board').append(e)}
-$('edit').onclick=()=>{if(editing)warnPuzzle();editing=!editing;resetCheck();$('edit').textContent=editing?'完成修改':'修改题目';for(let id of ['generate','upload','solve','calc','clearNotes','mode','clearAll','hint','auto','rate','importBoard'])$(id).disabled=editing;render()};
-$('clearAll').onclick=()=>{if(confirm('是否清除所有候选数和已填数？')){entry=A();notes=A();uncertain=A();resetCheck();render()}};
+function render(){v36Reconcile();let active=selected.size>1?0:sel>=0?(given[sel]||(!editing&&entry[sel])||0):highlight;for(let i=0;i<81;i++){let e=$('c'+i),v=given[i]||(!editing&&entry[i])||v31Temporary(i);let cls='cell'+(given[i]?' given':'')+(editing&&given[i]&&peers[i].some(j=>given[j]===given[i])?' v28Conflict':'')+(active&&(v===active||(!editing&&!v&&(notes[i]&bit(active))))?' highlight':'')+(selected.has(i)?' selected':'')+(bad.has(i)||badNotes.has(i)?' wrong':'')+(hintSource.has(i)?' hintSource':'')+(hintTarget.has(i)?' hintTarget':'');cls+=hintCellClass(i);if(e.className!==cls)e.className=cls;let content=v?String(v):'<div class="notes">'+Array.from({length:9},(_,j)=>hintSpan(i,j+1)).join('')+'</div>';if(e._content!==content){e.innerHTML=content;e._content=content}}drawSelection();drawHintLinks();$('mode').textContent=mode?'填候选':'填数';$('check').textContent=!editing&&fix?'纠错':'检查';v24Record();v27Save();}
+for(let i=0;i<81;i++){let e=document.createElement('button');e.id='c'+i;e.setAttribute('aria-label',`第${(i/9|0)+1}行第${i%9+1}列`);e.onclick=e=>{if(e.detail!==0)return;if(selected.size===1&&selected.has(i)){selected.clear();sel=-1;v24Anchor=-1}else{sel=i;selected=new Set([i]);v24Anchor=i}highlight=0;render()};e.ondblclick=()=>{if(editing||!given[i]&&!entry[i])return;if(given[i]){entry[i]=given[i];given[i]=0}else if(entry[i]){given[i]=entry[i];entry[i]=0}resetCheck();render()};$('board').append(e)}
+$('edit').onclick=()=>{if(editing)warnPuzzle();editing=!editing;resetCheck(false);$('edit').textContent=editing?'完成修改':'修改题目';for(let id of ['generate','upload','solve','calc','clearNotes','mode','clearAll','hint','auto','rate','importBoard'])$(id).disabled=editing;render()};
+$('clearAll').onclick=()=>{if(confirm('是否清除所有候选数和已填数？')){entry=A();notes=A();uncertain=A();v36ResetPruned();resetCheck();render()}};
 function clearCheckDisplay(){bad.clear();badNotes.clear();fix=false}
-function resetCheck(clear=true){clearCheckDisplay();cancelHint(clear)}
-function prunePlaced(i,d){notes[i]=0;for(let j of peers[i])if(!given[j]&&!entry[j]&&(notes[j]&bit(d))){notes[j]&=~bit(d)}}
+function resetCheck(clear=true){stopAuto();clearCheckDisplay();cancelHint(clear)}
+function v36Reconcile(){
+ let b=board(),key=b.join('');if(key===v36BoardKey)return;v36BoardKey=key;
+ for(let i=0;i<81;i++)if(!b[i]&&v36Pruned[i]){
+  let restore=v36Pruned[i]&mask(b,i)&~hintExcluded[i];
+  notes[i]|=restore;v36Pruned[i]&=~restore;
+ }
+}
+function v36ResetPruned(){v36Pruned=A();v36BoardKey=null}
+function prunePlaced(i,d){
+ v36Pruned[i]|=notes[i];notes[i]=0;
+ let b=bit(d);for(let j of peers[i])if(!given[j]&&!entry[j]&&(notes[j]&b)){v36Pruned[j]|=b;notes[j]&=~b}
+}
 function put(n){
  if(!editing&&(hintPending||hintBusy)&&n>=1&&n<=9){v30PickHint(n);return}
  if(!editing&&mode&&selected.size){
   let cells=[...selected].filter(i=>!given[i]&&!entry[i]);if(!cells.length)return;
   let b=bit(n),remove=cells.some(i=>!!(notes[i]&b));
   resetCheck(true);
-  for(let i of cells){notes[i]=remove?(notes[i]&~b):(notes[i]|b);uncertain[i]=0}
+  for(let i of cells){notes[i]=remove?(notes[i]&~b):(notes[i]|b);v36Pruned[i]&=~b;uncertain[i]=0}
   render();return;
  }
  if(!editing&&selected.size&&[...selected].every(i=>given[i])){selected.clear();sel=-1;highlight=n;render();return}
  if(!selected.size){highlight=n;render();return}
- resetCheck(editing||mode||[...selected].some(i=>entry[i]&&entry[i]!==n));
- for(let i of selected){if(editing){given[i]=n;entry[i]=notes[i]=uncertain[i]=0;prunePlaced(i,n);continue}if(given[i])continue;uncertain[i]=0;entry[i]=n;prunePlaced(i,n)}
+ let cells=[...selected].filter(i=>editing?(given[i]!==n||entry[i]):!given[i]&&entry[i]!==n);
+ if(!cells.length)return;
+ resetCheck(editing||cells.some(i=>entry[i]&&entry[i]!==n));
+ for(let i of cells){if(editing){given[i]=n;entry[i]=uncertain[i]=0;prunePlaced(i,n);continue}uncertain[i]=0;entry[i]=n;prunePlaced(i,n)}
  render()
 }
 for(let n=1;n<=9;n++){let e=document.createElement('button');e.textContent=n;e.onclick=()=>put(n);$('keys').append(e)}
-$('mode').onclick=()=>{mode=!mode;render()};$('erase').onclick=()=>{if(!selected.size||!editing&&[...selected].every(i=>given[i])){selected.clear();sel=-1;v24Anchor=-1;highlight=0;render();return}resetCheck();for(let i of selected){if(editing){given[i]=0;continue}if(!given[i]){if(mode)notes[i]=0;else entry[i]=0;uncertain[i]=0}}render()};
-$('clearNotes').onclick=()=>{if(selected.size&&!(selected.size===1&&given[[...selected][0]])){for(let i of selected)notes[i]=0}else notes=A();resetCheck();render()};$('calc').onclick=()=>{let b=board();for(let i of selected.size&&!(selected.size===1&&given[[...selected][0]])?selected:Array.from({length:81},(_,i)=>i))notes[i]=b[i]?0:mask(b,i);resetCheck();render()};
+$('mode').onclick=()=>{stopAuto();cancelHint();mode=!mode;render()};
+$('erase').onclick=()=>{
+ if(!selected.size||!editing&&[...selected].every(i=>given[i])){selected.clear();sel=-1;v24Anchor=-1;highlight=0;render();return}
+ let cells=[...selected].filter(i=>editing?!!given[i]:!given[i]&&(mode?!entry[i]&&!!(notes[i]||v36Pruned[i]):!!entry[i]));
+ if(!cells.length)return;resetCheck();
+ for(let i of cells){if(editing){given[i]=0;uncertain[i]=0;continue}if(mode){notes[i]=0;v36Pruned[i]=0}else entry[i]=0;uncertain[i]=0}render()
+};
+$('clearNotes').onclick=()=>{
+ let cells=selected.size?[...selected].filter(i=>!given[i]&&!entry[i]):Array.from({length:81},(_,i)=>i);
+ if(!cells.some(i=>notes[i]||v36Pruned[i]))return;resetCheck();
+ for(let i of cells){notes[i]=0;v36Pruned[i]=0}render()
+};
+$('calc').onclick=()=>{
+ let b=board(),cells=(selected.size?[...selected]:Array.from({length:81},(_,i)=>i)).filter(i=>!b[i]);
+ if(!cells.length)return;
+ resetCheck(false);
+ for(let i of cells){notes[i]=mask(b,i);v36Pruned[i]=0;hintExcluded[i]=0}
+ render()
+};
 
 const FAST_ROW=Uint8Array.from({length:81},(_,i)=>i/9|0),
  FAST_COL=Uint8Array.from({length:81},(_,i)=>i%9),
@@ -635,7 +680,7 @@ function inspectErrors(){
  for(let i=0;i<81;i++)if(!b[i]&&notes[i]){let invalid=notes[i]&~mask(trusted,i);if(invalid)badNotes.set(i,invalid)}
  fix=bad.size>0||badNotes.size>0;return n;
 }
-function correctErrors(){let count=bad.size;for(let i of bad){entry[i]=0;uncertain[i]=0}for(let [i,m] of badNotes)notes[i]&=~m;resetCheck();return count}
+function correctErrors(){let count=bad.size;for(let i of bad){entry[i]=0;uncertain[i]=0}for(let [i,m] of badNotes){notes[i]&=~m;v36Pruned[i]&=~m}resetCheck();return count}
 $('check').onclick=()=>{if(editing){let n=puzzleStatus();alert(n===1?'检查结果：唯一解':n===2?'检查结果：多解（至少两个解）':'检查结果：无解'+(given.some((d,i)=>d&&peers[i].some(j=>given[j]===d))?'，红色格子存在重复数字。':''));return}if(fix){correctErrors();render();return}let n=warnPuzzle();if(!n)return;resetCheck(false);inspectErrors();render();if(!fix)alert(search(board())?'没错':'填入数字组合无解，无法唯一定位错误')};
 
 document.addEventListener('pointerdown',e=>{if(!$('ocrDialog').open&&!$('rateDialog').open&&!$('genDialog').open&&!e.target.closest('#board,button,input,select,textarea')){sel=-1;selected.clear();highlight=0;render()}});
@@ -1240,7 +1285,7 @@ grid.replaceChildren();for(let i=0;i<81;i++){let b=document.createElement('butto
  if(order.length){ocrSession.selected=order[0];$('ocrSmartStatus').textContent='';update()}
  else{$('ocrSmartStatus').textContent='本轮全部格子已浏览。再次点击可从最低确定度重新核对未确认格。';if(ocrSession.reviewDone){for(let d of draft)if(!d.confirmed)d.visited=false;ocrSession.reviewDone=false;let q=draft.map((d,i)=>i).filter(i=>!draft[i].confirmed).sort((a,b)=>draft[a].confidence-draft[b].confidence||a-b);if(q.length)ocrSession.selected=q[0];update()}else{ocrSession.reviewDone=true;update()}}
 };$('ocrConfirmCell').onclick=()=>{let d=draft[ocrSession.selected];d.confirmed=!d.confirmed;d.visited=d.confirmed;d.uncertain=!d.confirmed;d.confidence=d.confirmed?1:Math.min(.999,ocrCertainty(r,ocrSession.selected));update()};
-$('ocrAllGiven').onclick=()=>{for(let d of draft)if(d.role==='E'){d.role='G';d.confirmed=false;d.visited=false;d.confidence=Math.min(d.confidence,.85)}update()};$('ocrSwap').onclick=()=>{for(let d of draft)if(d.role==='E'||d.role==='G'){d.role=d.role==='E'?'G':'E';d.confirmed=false;d.visited=false;d.confidence=Math.min(d.confidence,.85)}update()};$('ocrManual').onclick=()=>{ocrSession.manual=[];ocrSession.picking=true;$('ocrManual').textContent='点击原图左上、右下网格角';draw()};preview.onclick=async e=>{if(!ocrSession.picking)return;let b=preview.getBoundingClientRect(),p=[(e.clientX-b.left)*cv.width/b.width,(e.clientY-b.top)*cv.height/b.height];ocrSession.manual.push(p);draw();if(ocrSession.manual.length===2){let [a,b]=ocrSession.manual,x=Math.min(a[0],b[0]),y=Math.min(a[1],b[1]),W=Math.abs(a[0]-b[0]),H=Math.abs(a[1]-b[1]);if(W<45||H<45){ocrSession.manual=[];return}ocrSession.picking=false;$('ocrManual').textContent='手动框选网格';let session=ocrSession;await new Promise(q=>setTimeout(q,20));if(ocrSession!==session||!dialog.open)return;let g={x:Array.from({length:10},(_,i)=>x+i*W/9),y:Array.from({length:10},(_,i)=>y+i*H/9)};ocrReview(cv,OCR11.analyze(cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height,g))}};function importDraft(onlyGiven=false){let G=A(),E=A(),N=A(),U=A();for(let i=0;i<81;i++){let d=draft[i];if(d.role==='G')G[i]=Number(d.value)||0;else if(d.role==='E')E[i]=Number(d.value)||0;else if(d.role==='N')for(let n of String(d.value))if(+n>=1&&+n<=9)N[i]|=bit(+n);U[i]=d.uncertain?1:0}given=G;entry=onlyGiven?A():E;notes=onlyGiven?A():N;uncertain=A();sel=-1;selected.clear();highlight=0;resetCheck();render();dialog.close();ocrSession=null}$('ocrApply').onclick=()=>importDraft();$('ocrGivenOnly').onclick=()=>{for(let d of draft)if(d.role!=='G'){d.role='B';d.value='';d.uncertain=false;d.filtered=true;d.confirmed=false;d.visited=false;d.confidence=.999}update()};
+$('ocrAllGiven').onclick=()=>{for(let d of draft)if(d.role==='E'){d.role='G';d.confirmed=false;d.visited=false;d.confidence=Math.min(d.confidence,.85)}update()};$('ocrSwap').onclick=()=>{for(let d of draft)if(d.role==='E'||d.role==='G'){d.role=d.role==='E'?'G':'E';d.confirmed=false;d.visited=false;d.confidence=Math.min(d.confidence,.85)}update()};$('ocrManual').onclick=()=>{ocrSession.manual=[];ocrSession.picking=true;$('ocrManual').textContent='点击原图左上、右下网格角';draw()};preview.onclick=async e=>{if(!ocrSession.picking)return;let b=preview.getBoundingClientRect(),p=[(e.clientX-b.left)*cv.width/b.width,(e.clientY-b.top)*cv.height/b.height];ocrSession.manual.push(p);draw();if(ocrSession.manual.length===2){let [a,b]=ocrSession.manual,x=Math.min(a[0],b[0]),y=Math.min(a[1],b[1]),W=Math.abs(a[0]-b[0]),H=Math.abs(a[1]-b[1]);if(W<45||H<45){ocrSession.manual=[];return}ocrSession.picking=false;$('ocrManual').textContent='手动框选网格';let session=ocrSession;await new Promise(q=>setTimeout(q,20));if(ocrSession!==session||!dialog.open)return;let g={x:Array.from({length:10},(_,i)=>x+i*W/9),y:Array.from({length:10},(_,i)=>y+i*H/9)};ocrReview(cv,OCR11.analyze(cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height,g))}};function importDraft(onlyGiven=false){let G=A(),E=A(),N=A(),U=A();for(let i=0;i<81;i++){let d=draft[i];if(d.role==='G')G[i]=Number(d.value)||0;else if(d.role==='E')E[i]=Number(d.value)||0;else if(d.role==='N')for(let n of String(d.value))if(+n>=1&&+n<=9)N[i]|=bit(+n);U[i]=d.uncertain?1:0}given=G;entry=onlyGiven?A():E;notes=onlyGiven?A():N;uncertain=U;v36ResetPruned();sel=-1;selected.clear();highlight=0;resetCheck();render();dialog.close();ocrSession=null}$('ocrApply').onclick=()=>importDraft();$('ocrGivenOnly').onclick=()=>{for(let d of draft)if(d.role!=='G'){d.role='B';d.value='';d.uncertain=false;d.filtered=true;d.confirmed=false;d.visited=false;d.confidence=.999}update()};
 const smart=$('ocrSmart'),status=$('ocrSmartStatus'),session=ocrSession;
 status.textContent='';smart.textContent='智能修改';
 function repairBusy(on){
@@ -1804,7 +1849,7 @@ function v29HintSummary(h){
 }
 
 function showHint(){let h=hintPending;v31Prepare(h);v31PlanValue=null;selected.clear();sel=-1;v24Anchor=-1;highlight=0;let f=v31Frame();hintSource=new Set(f.kind==='intro'?(h.house.length?h.house:h.cells):f.kind==='case'?[]:f.kind==='als'?h.proofAlses[f.k].cells:f.kind==='chain'?f.part.nodes.map(a=>a[0]):h.cells);hintTarget=new Set(f.kind==='conclusion'?[...h.place,...h.del].map(a=>a[0]):[]);$('hint').textContent='提示 '+hintStage+'/'+h.stages;render();v31RefreshControls(h)}
-function applyHint(){let h=hintPending;for(let [i,d] of h.del){hintExcluded[i]|=bit(d);if(notes[i]){notes[i]&=~bit(d)}}for(let [i,d] of h.place){entry[i]=d;prunePlaced(i,d);hintExcluded[i]=0}bad.clear();badNotes.clear();fix=false;cancelHint();render()}
+function applyHint(){let h=hintPending;for(let [i,d] of h.del){hintExcluded[i]|=bit(d);notes[i]&=~bit(d);v36Pruned[i]&=~bit(d)}for(let [i,d] of h.place){entry[i]=d;prunePlaced(i,d);hintExcluded[i]=0}bad.clear();badNotes.clear();fix=false;cancelHint();render()}
 function createHintWorker(){
  let url=URL.createObjectURL(new Blob([HINT_WORKER],{type:'text/javascript'}));
  try{return new Worker(url)}finally{URL.revokeObjectURL(url)}
@@ -1866,7 +1911,7 @@ $('auto').onclick=()=>{
  if(!inspectErrors()){render();$('hintMessage').textContent='已知数无解，请先修改题目';return}
  let corrected=correctErrors();
  sel=-1;selected.clear();highlight=0;drag=null;
- let b=board();notes=b.map((d,i)=>d?0:mask(b,i));hintExcluded=A();
+ let b=board();notes=b.map((d,i)=>d?0:mask(b,i));hintExcluded=A();v36ResetPruned();
  render();
  if(!search(b)){$('hintMessage').textContent='当前填写组合无解，无法唯一定位错误，请先核对';return}
  if(b.every(Boolean)){$('hintMessage').textContent='已完成';return}
@@ -2205,26 +2250,35 @@ $('genDialog').addEventListener('close',()=>{if(genBusy)genStop();else genKill()
 $('genUse').onclick=()=>{
  if(!genResult||genBusy)return;
  if((given.some(Boolean)||entry.some(Boolean)||notes.some(Boolean))&&!confirm('使用此题将替换当前题板，继续？'))return;
- stopAuto();resetCheck(true);given=genResult.g.slice();entry=A();notes=A();uncertain=A();sel=-1;selected.clear();highlight=0;drag=null;statusKey='';$('genDialog').close();render();
+ stopAuto();resetCheck(true);given=genResult.g.slice();entry=A();notes=A();uncertain=A();v36ResetPruned();sel=-1;selected.clear();highlight=0;drag=null;statusKey='';$('genDialog').close();render();
 };
 genPreset(0);
 
 // v24 keyboard shortcuts: one capture router, context-specific bindings.
 // Never intercept typing/IME or browser-reserved Ctrl/Meta shortcuts.
+const V36_HISTORY_LIMIT=360;
 let v24Past=[],v24Future=[],v24Last=null,v24Restoring=false,v24Anchor=-1,v24Prefix='',v24PrefixAt=0;
-function v24Snapshot(){return [given.slice(),entry.slice(),notes.slice(),uncertain.slice()]}
+function v24Snapshot(){return [given,entry,notes,uncertain,hintExcluded,v36Pruned].map(r=>r.slice())}
 function v24Record(){
  if(v24Restoring)return;
- let a=[given,entry,notes,uncertain];
+ let a=[given,entry,notes,uncertain,hintExcluded,v36Pruned];
  if(v24Last&&a.every((r,k)=>r.every((v,i)=>v===v24Last[k][i])))return;
- if(v24Last){v24Past.push(v24Last);if(v24Past.length>180)v24Past.shift();v24Future=[]}
+ if(v24Last){v24Past.push(v24Last);if(v24Past.length>V36_HISTORY_LIMIT)v24Past.shift();v24Future=[]}
  v24Last=v24Snapshot();v24HistoryButtons();
 }
-function v24HistoryButtons(){ $('v24Undo').disabled=!v24Past.length;$('v24Redo').disabled=!v24Future.length }
+function v24HistoryButtons(){
+ for(let [id,stack,label] of [['v24Undo',v24Past,'撤销'],['v24Redo',v24Future,'重做']]){
+  let b=$(id);b.disabled=!stack.length;b.title=label+'（'+stack.length+'步）';b.setAttribute('aria-label',b.title)
+ }
+}
 function v24HistoryStep(redo=false){
  let from=redo?v24Future:v24Past,to=redo?v24Past:v24Future;if(!from.length)return;
- stopAuto();resetCheck();to.push(v24Snapshot());let a=from.pop();
- v24Restoring=true;[given,entry,notes,uncertain]=a.map(r=>r.slice());statusKey='';v24Last=v24Snapshot();render();v24Restoring=false;v24HistoryButtons();
+ stopAuto();resetCheck(false);to.push(v24Snapshot());if(to.length>V36_HISTORY_LIMIT)to.shift();let a=from.pop();
+ v24Restoring=true;
+ try{
+  [given,entry,notes,uncertain,hintExcluded,v36Pruned]=a.map(r=>r.slice());
+  v36BoardKey=board().join('');statusKey='';drag=null;v24Last=v24Snapshot();render();
+ }finally{v24Restoring=false;v24HistoryButtons()}
 }
 function v24Rectangle(a,b){
  if(a<0)a=b;let r1=a/9|0,r2=b/9|0,c1=a%9,c2=b%9;
@@ -2240,7 +2294,7 @@ function v24Move(i,k,edge=false){
 const v24MainKeys={n:'generate',u:'upload',e:'edit',r:'rate',h:'hint',k:'check',a:'auto',s:'solve',c:'calc',d:'clearNotes',x:'clearAll',b:'copyBoard',i:'importBoard',p:'exportBoard',m:'mode',' ':'mode'};
 const v24OCRKeys={m:'ocrManual',enter:'ocrConfirmCell',n:'ocrNext',a:'ocrAllGiven',w:'ocrSwap',o:'ocrGivenOnly',s:'ocrSmart'};
 const v24GenGroups={c:'clues',l:'peak',s:'singles',d:'digits',a:'advanced',e:'enum',p:'plateaus'};
-function v24Click(id){let b=$(id);if(b&&!b.disabled)b.click()}
+function v24Click(id){let b=$(id);if(b&&!b.disabled){if(b.closest('main'))interrupt({target:b,type:'pointerdown'});b.click()}}
 function v24KeyLabel(b,key,aria=key){
  if(!b)return;b.dataset.v24Key=key;b.setAttribute('aria-keyshortcuts',aria);
 }
@@ -2273,7 +2327,10 @@ window.addEventListener('resize',v26Balance);
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(hintPending&&hintStage>=2)drawHintLinks()}).observe($('board'));
 
 const v24Media=matchMedia('(any-hover: hover) and (any-pointer: fine)');
-function v24Desktop(){document.documentElement.classList.toggle('v24Desktop',v24Media.matches)}
+function v24Desktop(){
+ let mobile=/Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent)||(/Mac/i.test(navigator.platform||'')&&navigator.maxTouchPoints>1);
+ document.documentElement.classList.toggle('v24Desktop',v24Media.matches&&!mobile);
+}
 v24Media.addEventListener?.('change',v24Desktop);v24Desktop();v24SetupLabels();
 $('genDialog').addEventListener('close',()=>{v24Prefix=''});
 if(/Mac/i.test(navigator.platform||'')){v24KeyLabel($('v24Undo'),'⌘Z','Meta+Z Control+Z');v24KeyLabel($('v24Redo'),'⌘⇧Z','Meta+Shift+Z Control+Y');v24KeyLabel($('ocrApply'),'⌘Enter','Meta+Enter Control+Enter')}
@@ -2328,7 +2385,7 @@ function v24Keydown(e){
   if(!arrow)return;
  }
  if(k==='?'||k==='f1'){eat();if(!e.repeat){stopAuto();cancelHint();render();v24ShowHelp()}return}
- if(k==='escape'){eat();stopAuto();resetCheck();sel=-1;selected.clear();v24Anchor=-1;highlight=0;render();return}
+ if(k==='escape'){eat();stopAuto();resetCheck(false);sel=-1;selected.clear();v24Anchor=-1;highlight=0;render();return}
  if(arrow){
   eat();interrupt(e);let old=sel,next=v24Move(sel,e.key,mod);
   if(e.shiftKey){if(v24Anchor<0||selected.size<=1)v24Anchor=old<0?next:old;v24Rectangle(v24Anchor,next)}
@@ -2430,7 +2487,7 @@ $('v28Close').onclick=()=>$('v28Transfer').close();
 $('v28Paste').onclick=async()=>{try{$('v28Text').value=await navigator.clipboard.readText();$('v28Text').dispatchEvent(new Event('input'));$('v28Parse').click()}catch(e){$('v28Preview').textContent='浏览器未授权读取剪贴板，请长按或 Ctrl/⌘+V 粘贴。'}};
 $('v28Text').oninput=()=>{v28Parsed=null;$('v28Apply').disabled=true;$('v28Preview').textContent=''};
 $('v28Parse').onclick=()=>{try{let a=v28Parse($('v28Text').value),q=exactSearch(a.g,null,2);v28Parsed=a;$('v28Preview').textContent=`${a.kind} · ${a.g.filter(Boolean).length} 个已知数 · ${a.e.filter(Boolean).length} 个填入数 · ${a.n.filter(Boolean).length} 个候选格\n题目：${q.count===1?'唯一解':q.count===2?'多解':'无解'}${a.warnings.length?'\n'+a.warnings.slice(0,5).join('\n'):''}`;$('v28Apply').disabled=false}catch(e){v28Parsed=null;$('v28Apply').disabled=true;$('v28Preview').textContent=e.message}};
-$('v28Apply').onclick=()=>{if(!v28Parsed)return;let a=v28Parsed;stopAuto();resetCheck();given=a.g.slice();entry=a.e.slice();notes=a.n.slice();hintExcluded=a.x.slice();uncertain=A();selected.clear();sel=-1;v24Anchor=-1;highlight=0;statusKey='';$('v28Transfer').close();render();$('hintMessage').textContent='已导入盘面'};
+$('v28Apply').onclick=()=>{if(!v28Parsed)return;let a=v28Parsed;stopAuto();resetCheck();given=a.g.slice();entry=a.e.slice();notes=a.n.slice();hintExcluded=a.x.slice();uncertain=A();v36ResetPruned();selected.clear();sel=-1;v24Anchor=-1;highlight=0;statusKey='';$('v28Transfer').close();render();$('hintMessage').textContent='已导入盘面'};
 function v28Image(){
  let cv=document.createElement('canvas');cv.width=cv.height=1080;let ctx=cv.getContext('2d'),margin=18,step=116;
  ctx.fillStyle='#fff';ctx.fillRect(0,0,1080,1080);ctx.textAlign='center';ctx.textBaseline='middle';
@@ -2477,7 +2534,7 @@ var v27Saved='',v27StorageWarned=false;
 function v27Save(){
  if(!v27StoreKey)return;
  try{
-  let a={version:27,g:given,e:entry,n:notes,u:uncertain,x:hintExcluded,mode,selected:[...selected],sel,highlight,past:v24Past,future:v24Future};
+  let a={version:27,historyVersion:36,g:given,e:entry,n:notes,u:uncertain,x:hintExcluded,pruned:v36Pruned,mode,selected:[...selected],sel,highlight,past:v24Past,future:v24Future};
   let text=JSON.stringify(a);if(text!==v27Saved){localStorage.setItem(v27StoreKey,text);v27Saved=text}
  }catch(e){if(!v27StorageWarned){v27StorageWarned=true;console.warn('Local progress storage unavailable',e)}}
 }
@@ -2486,10 +2543,10 @@ function v27Restore(){
   let raw=localStorage.getItem(v27StoreKey);if(!raw)return;
   let a=JSON.parse(raw),ok=(r,max)=>Array.isArray(r)&&r.length===81&&r.every(x=>Number.isInteger(x)&&x>=0&&x<=max);
   if(a.version!==27||!ok(a.g,9)||!ok(a.e,9)||!ok(a.n,511)||!ok(a.x,511))return;
-  given=a.g;entry=a.e.map((d,i)=>given[i]?0:d);notes=a.n.map((d,i)=>given[i]||entry[i]?0:d);uncertain=ok(a.u,1)?a.u:A();hintExcluded=a.x;
+  given=a.g;entry=a.e.map((d,i)=>given[i]?0:d);notes=a.n.map((d,i)=>given[i]||entry[i]?0:d);uncertain=ok(a.u,1)?a.u:A();hintExcluded=a.x;v36Pruned=ok(a.pruned,511)?a.pruned:A();v36BoardKey=board().join('');
   mode=!!a.mode;selected=new Set((Array.isArray(a.selected)?a.selected:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<81));
   sel=selected.has(a.sel)?a.sel:(selected.size?[...selected].at(-1):-1);v24Anchor=sel;highlight=Number.isInteger(a.highlight)&&a.highlight>=0&&a.highlight<=9?a.highlight:0;
-  let hist=h=>Array.isArray(h)?h.slice(-180).filter(q=>Array.isArray(q)&&q.length===4&&ok(q[0],9)&&ok(q[1],9)&&ok(q[2],511)&&ok(q[3],1)):[];
+  let hist=h=>Array.isArray(h)?h.slice(-V36_HISTORY_LIMIT).filter(q=>Array.isArray(q)&&(q.length===4||q.length===6)&&ok(q[0],9)&&ok(q[1],9)&&ok(q[2],511)&&ok(q[3],1)&&(q.length===4||ok(q[4],511)&&ok(q[5],511))).map(q=>q.length===4?[...q,A(),A()]:q):[];
   v24Past=hist(a.past);v24Future=hist(a.future);v24Last=v24Snapshot();v24HistoryButtons();statusKey='';
  }catch(e){console.warn('Saved game could not be restored',e)}
 }
@@ -2497,7 +2554,7 @@ v27Restore();
 window.addEventListener('pagehide',v27Save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)v27Save()});
 if(/^https?:$/.test(location.protocol)&&window.isSecureContext&&'serviceWorker' in navigator){
- navigator.serviceWorker.register('./SudokuOffline_v35.sw.js').catch(()=>{});
+ navigator.serviceWorker.register('./SudokuOffline_v36.sw.js').catch(()=>{});
 }
 
 render();
